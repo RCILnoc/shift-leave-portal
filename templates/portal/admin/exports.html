@@ -7,12 +7,12 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>Filter Records</h3>
-            <p class="card-subtitle">Filters apply to both the tables below and all PDF / Excel downloads</p>
+            <h3>Filter &amp; Master All-Employee Report</h3>
+            <p class="card-subtitle">Filters apply to every table below and to all PDF / Excel downloads</p>
         </div>
         <div class="btn-group">
-            <a href="{% url 'portal:admin_export_download' 'all' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">Download All Sections (PDF)</a>
-            <a href="{% url 'portal:admin_export_download' 'all' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">Download All Sections (Excel .xlsx)</a>
+            <a href="{% url 'portal:admin_export_download' 'all' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">All-Employee Complete Report (PDF)</a>
+            <a href="{% url 'portal:admin_export_download' 'all' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">All-Employee Complete Report (Excel .xlsx)</a>
         </div>
     </div>
     <div class="card-body">
@@ -23,13 +23,110 @@
                 <a href="{% url 'portal:admin_exports' %}" class="btn btn-secondary">Reset</a>
             </div>
         </form>
+
+        <nav class="section-jump-bar" aria-label="Report sections">
+            <a href="#sec-summary" class="section-jump-pill">1. Employee Summary <span>{{ employee_summary|length }}</span></a>
+            <a href="#sec-attendance" class="section-jump-pill">2. Attendance &amp; Shift <span>{{ attendances|length }}</span></a>
+            <a href="#sec-cr-requests" class="section-jump-pill">3. CR Requests <span>{{ cr_requests|length }}</span></a>
+            <a href="#sec-cr-redemptions" class="section-jump-pill">4. CR Redemptions <span>{{ cr_redemptions|length }}</span></a>
+            <a href="#sec-leave" class="section-jump-pill">5. Leave Requests <span>{{ leave_requests|length }}</span></a>
+            <a href="#sec-night-allowance" class="section-jump-pill">6. Night Allowances <span>{{ night_allowances|length }}</span></a>
+        </nav>
     </div>
 </div>
 
-<div class="card">
+<div class="card" id="sec-summary">
     <div class="card-header">
         <div>
-            <h3>Section 1: Attendance &amp; Shift <span class="badge badge-employee">{{ attendances|length }}</span></h3>
+            <h3>Section 1: All Employees Consolidated Summary <span class="badge badge-info">{{ employee_summary|length }} Employees</span></h3>
+            <p class="card-subtitle">Per-employee rollup of Attendance, S1&ndash;S4 Shifts, CR Earned/Redeemed, Leave Days, and Night Allowances</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'portal:admin_export_download' 'employee_summary' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">Download Summary PDF</a>
+            <a href="{% url 'portal:admin_export_download' 'employee_summary' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">Download Summary Excel</a>
+        </div>
+    </div>
+    <div class="card-body no-pad">
+        {% if employee_summary %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Full Name</th>
+                            <th>Status</th>
+                            <th>Present</th>
+                            <th>S1</th>
+                            <th>S2</th>
+                            <th>S3 Night</th>
+                            <th>S4</th>
+                            <th>CR Earned</th>
+                            <th>CR Pending</th>
+                            <th>CR Redeemed</th>
+                            <th>Leave Appr (Days)</th>
+                            <th>Leave Pending</th>
+                            <th>NA Approved</th>
+                            <th>NA Pending</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in employee_summary %}
+                            <tr>
+                                <td class="nowrap"><strong>{{ row.username }}</strong></td>
+                                <td class="nowrap">{{ row.full_name }}</td>
+                                <td>
+                                    {% if row.is_active %}
+                                        <span class="badge badge-active">Active</span>
+                                    {% else %}
+                                        <span class="badge badge-inactive">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td class="nowrap"><strong>{{ row.total_present }}</strong></td>
+                                <td class="nowrap">{{ row.s1_count }}</td>
+                                <td class="nowrap">{{ row.s2_count }}</td>
+                                <td class="nowrap">{% if row.s3_count %}<span class="badge badge-night">{{ row.s3_count }}</span>{% else %}0{% endif %}</td>
+                                <td class="nowrap">{{ row.s4_count }}</td>
+                                <td class="nowrap">{{ row.cr_earned }}</td>
+                                <td class="nowrap">{{ row.cr_pending }}</td>
+                                <td class="nowrap">{{ row.cr_redeemed }}</td>
+                                <td class="nowrap">{{ row.leave_approved_days }}</td>
+                                <td class="nowrap">{{ row.leave_pending_count }}</td>
+                                <td class="nowrap">{{ row.na_approved }}</td>
+                                <td class="nowrap">{{ row.na_pending }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td><strong>GRAND TOTAL</strong></td>
+                            <td><strong>{{ employee_summary_totals.employee_count }} Employee(s)</strong></td>
+                            <td>-</td>
+                            <td><strong>{{ employee_summary_totals.total_present }}</strong></td>
+                            <td><strong>{{ employee_summary_totals.s1_count }}</strong></td>
+                            <td><strong>{{ employee_summary_totals.s2_count }}</strong></td>
+                            <td><strong>{{ employee_summary_totals.s3_count }}</strong></td>
+                            <td><strong>{{ employee_summary_totals.s4_count }}</strong></td>
+                            <td><strong>{{ employee_summary_totals.cr_earned }}</strong></td>
+                            <td><strong>{{ employee_summary_totals.cr_pending }}</strong></td>
+                            <td><strong>{{ employee_summary_totals.cr_redeemed }}</strong></td>
+                            <td><strong>{{ employee_summary_totals.leave_approved_days }}</strong></td>
+                            <td><strong>{{ employee_summary_totals.leave_pending_count }}</strong></td>
+                            <td><strong>{{ employee_summary_totals.na_approved }}</strong></td>
+                            <td><strong>{{ employee_summary_totals.na_pending }}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No employee summary data available.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card" id="sec-attendance">
+    <div class="card-header">
+        <div>
+            <h3>Section 2: Attendance &amp; Shift <span class="badge badge-employee">{{ attendances|length }}</span></h3>
             <p class="card-subtitle">Optional self-marked employee attendance records (read-only)</p>
         </div>
         <div class="btn-group">
@@ -75,19 +172,18 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card" id="sec-cr-requests">
     <div class="card-header">
         <div>
-            <h3>Section 2: Compensatory Leave (CR &mdash; Requests &amp; Redemptions) <span class="badge badge-employee">{{ cr_requests|length }} / {{ cr_redemptions|length }}</span></h3>
-            <p class="card-subtitle">Earned CR credits and comp-off redemptions across employees</p>
+            <h3>Section 3: CR Requests (Earned) <span class="badge badge-credited">{{ cr_requests|length }}</span></h3>
+            <p class="card-subtitle">Compensatory Leave earned from holiday work &mdash; separate report download</p>
         </div>
         <div class="btn-group">
-            <a href="{% url 'portal:admin_export_download' 'cr' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">Download PDF</a>
-            <a href="{% url 'portal:admin_export_download' 'cr' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">Download Excel</a>
+            <a href="{% url 'portal:admin_export_download' 'cr_requests' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">Download CR Requests PDF</a>
+            <a href="{% url 'portal:admin_export_download' 'cr_requests' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">Download CR Requests Excel</a>
         </div>
     </div>
     <div class="card-body no-pad">
-        <h4 class="section-subhead">CR Requests (Earned)</h4>
         {% if cr_requests %}
             <div class="table-wrap">
                 <table class="data-table">
@@ -124,8 +220,21 @@
         {% else %}
             <p class="empty-state">No CR requests found.</p>
         {% endif %}
+    </div>
+</div>
 
-        <h4 class="section-subhead">CR Redemptions</h4>
+<div class="card" id="sec-cr-redemptions">
+    <div class="card-header">
+        <div>
+            <h3>Section 4: CR Redemptions <span class="badge badge-approved">{{ cr_redemptions|length }}</span></h3>
+            <p class="card-subtitle">Credited CR comp-off redemptions &mdash; separate report download</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'portal:admin_export_download' 'cr_redemptions' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">Download CR Redemptions PDF</a>
+            <a href="{% url 'portal:admin_export_download' 'cr_redemptions' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">Download CR Redemptions Excel</a>
+        </div>
+    </div>
+    <div class="card-body no-pad">
         {% if cr_redemptions %}
             <div class="table-wrap">
                 <table class="data-table">
@@ -163,15 +272,15 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card" id="sec-leave">
     <div class="card-header">
         <div>
-            <h3>Section 3: Leave Requests <span class="badge badge-employee">{{ leave_requests|length }}</span></h3>
-            <p class="card-subtitle">CL, Paid Leave, and Medical Leave applications across employees</p>
+            <h3>Section 5: Leave Requests <span class="badge badge-employee">{{ leave_requests|length }}</span></h3>
+            <p class="card-subtitle">CL, Paid Leave, and Medical Leave applications &mdash; separate report download</p>
         </div>
         <div class="btn-group">
-            <a href="{% url 'portal:admin_export_download' 'leave' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">Download PDF</a>
-            <a href="{% url 'portal:admin_export_download' 'leave' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">Download Excel</a>
+            <a href="{% url 'portal:admin_export_download' 'leave' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">Download Leave PDF</a>
+            <a href="{% url 'portal:admin_export_download' 'leave' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">Download Leave Excel</a>
         </div>
     </div>
     <div class="card-body no-pad">
@@ -212,15 +321,15 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card" id="sec-night-allowance">
     <div class="card-header">
         <div>
-            <h3>Section 4: Night Allowance Requests <span class="badge badge-night">{{ night_allowances|length }}</span></h3>
-            <p class="card-subtitle">S3 Night shift allowance requests and Admin approval status</p>
+            <h3>Section 6: Night Allowance Requests <span class="badge badge-night">{{ night_allowances|length }}</span></h3>
+            <p class="card-subtitle">S3 Night shift allowance claims &amp; approval status &mdash; separate report download</p>
         </div>
         <div class="btn-group">
-            <a href="{% url 'portal:admin_export_download' 'night_allowance' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">Download PDF</a>
-            <a href="{% url 'portal:admin_export_download' 'night_allowance' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">Download Excel</a>
+            <a href="{% url 'portal:admin_export_download' 'night_allowance' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">Download Night Allowance PDF</a>
+            <a href="{% url 'portal:admin_export_download' 'night_allowance' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">Download Night Allowance Excel</a>
         </div>
     </div>
     <div class="card-body no-pad">

@@ -10,6 +10,7 @@
             <h3>Pending CR Requests</h3>
             <p class="card-subtitle">Approving credits the CR against the month of the holiday worked</p>
         </div>
+        <span class="badge badge-pending">{{ pending_crs|length }} Pending</span>
     </div>
     <div class="card-body no-pad">
         {% if pending_crs %}

@@ -10,6 +10,7 @@
             <h3>Pending Leave Requests</h3>
             <p class="card-subtitle">Approve or reject employee CL, Paid Leave, and Medical Leave requests</p>
         </div>
+        <span class="badge badge-pending">{{ pending_leaves|length }} Pending</span>
     </div>
     <div class="card-body no-pad">
         {% if pending_leaves %}

@@ -1148,6 +1148,55 @@ table.data-table tbody tr:hover {
     color: var(--text-muted);
 }
 
+/* Report Section Quick Jump Bar & Table Footer Totals */
+.section-jump-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.section-jump-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.section-jump-pill:hover {
+    background: var(--blue-bg);
+    border-color: var(--blue-border);
+    color: var(--blue-text);
+    text-decoration: none;
+}
+
+.section-jump-pill span {
+    background: var(--navy-900);
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+table.data-table tfoot td {
+    padding: 11px 14px;
+    background: #e2e8f0;
+    color: var(--text-primary);
+    border-top: 2px solid var(--navy-900);
+    font-size: 0.84rem;
+}
+
 @media (max-width: 760px) {
     .calendar-cell {
         min-height: 82px;

@@ -10,6 +10,7 @@
             <h3>Pending CR Redemptions</h3>
             <p class="card-subtitle">Review which credited month's CR each employee is redeeming</p>
         </div>
+        <span class="badge badge-pending">{{ pending_redemptions|length }} Pending</span>
     </div>
     <div class="card-body no-pad">
         {% if pending_redemptions %}

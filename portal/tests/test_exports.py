@@ -96,7 +96,13 @@ class AdminExportsTests(TestCase):
         urls = [
             reverse("portal:admin_exports"),
             reverse("portal:admin_export_download", args=["all", "pdf"]),
+            reverse("portal:admin_export_download", args=["employee_summary", "pdf"]),
+            reverse("portal:admin_export_download", args=["employee_summary", "excel"]),
             reverse("portal:admin_export_download", args=["attendance", "excel"]),
+            reverse("portal:admin_export_download", args=["cr_requests", "pdf"]),
+            reverse("portal:admin_export_download", args=["cr_requests", "excel"]),
+            reverse("portal:admin_export_download", args=["cr_redemptions", "pdf"]),
+            reverse("portal:admin_export_download", args=["cr_redemptions", "excel"]),
             reverse("portal:admin_export_download", args=["cr", "pdf"]),
             reverse("portal:admin_export_download", args=["leave", "excel"]),
             reverse("portal:admin_export_download", args=["night_allowance", "pdf"]),
@@ -125,16 +131,24 @@ class AdminExportsTests(TestCase):
 
         resp = self.client.get(url)
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Section 1: Attendance")
-        self.assertContains(resp, "Section 2: Compensatory Leave")
-        self.assertContains(resp, "Section 3: Leave Requests")
-        self.assertContains(resp, "Section 4: Night Allowance Requests")
+        self.assertContains(resp, "Section 1: All Employees Consolidated Summary")
+        self.assertContains(resp, "Section 2: Attendance")
+        self.assertContains(resp, "Section 3: CR Requests")
+        self.assertContains(resp, "Section 4: CR Redemptions")
+        self.assertContains(resp, "Section 5: Leave Requests")
+        self.assertContains(resp, "Section 6: Night Allowance Requests")
+        self.assertContains(resp, "GRAND TOTAL")
         self.assertContains(resp, "alice")
         self.assertContains(resp, "bob")
 
         # Filter by employee=alice
         resp_alice = self.client.get(url, {"employee": self.emp1.pk})
         self.assertEqual(resp_alice.status_code, 200)
+        self.assertEqual(len(resp_alice.context["employee_summary"]), 1)
+        self.assertEqual(resp_alice.context["employee_summary"][0]["username"], "alice")
+        self.assertEqual(resp_alice.context["employee_summary"][0]["total_present"], 1)
+        self.assertEqual(resp_alice.context["employee_summary"][0]["cr_earned"], 1)
+        self.assertEqual(resp_alice.context["employee_summary"][0]["cr_redeemed"], 1)
         self.assertEqual(resp_alice.context["attendances"].count(), 1)
         self.assertEqual(resp_alice.context["cr_requests"].count(), 1)
         self.assertEqual(resp_alice.context["cr_redemptions"].count(), 1)
@@ -179,7 +193,16 @@ class AdminExportsTests(TestCase):
     def test_pdf_downloads_all_and_individual_sections_including_xml_chars_and_empty(self):
         self.client.login(username="admin_exp", password="Password123!")
 
-        for section in ("all", "attendance", "cr", "leave", "night_allowance"):
+        for section in (
+            "all",
+            "employee_summary",
+            "attendance",
+            "cr_requests",
+            "cr_redemptions",
+            "cr",
+            "leave",
+            "night_allowance",
+        ):
             resp = self.client.get(
                 reverse("portal:admin_export_download", args=[section, "pdf"])
             )
@@ -199,7 +222,7 @@ class AdminExportsTests(TestCase):
     def test_excel_downloads_sheets_data_filters_and_formula_neutralization(self):
         self.client.login(username="admin_exp", password="Password123!")
 
-        # All sections combined -> 5 sheets
+        # All sections combined -> 6 sheets (Employee Summary + 5 detail sheets)
         resp_all = self.client.get(
             reverse("portal:admin_export_download", args=["all", "excel"])
         )
@@ -212,6 +235,7 @@ class AdminExportsTests(TestCase):
         self.assertEqual(
             wb_all.sheetnames,
             [
+                "Employee_Summary",
                 "Attendance_Shift",
                 "CR_Requests",
                 "CR_Redemptions",
@@ -219,6 +243,10 @@ class AdminExportsTests(TestCase):
                 "Night_Allowances",
             ],
         )
+        # Employee_Summary: 1 header + 2 employees (alice, bob) + 1 TOTAL row = 4 rows
+        self.assertEqual(wb_all["Employee_Summary"].max_row, 4)
+        self.assertEqual(wb_all["Employee_Summary"].cell(row=4, column=1).value, "TOTAL")
+        self.assertEqual(wb_all["Employee_Summary"].cell(row=4, column=4).value, "2")
         # 1 header + 2 attendance rows
         self.assertEqual(wb_all["Attendance_Shift"].max_row, 3)
         # Verify formula injection neutralization on CR_Requests admin_remark (col 8, row 2)
@@ -228,7 +256,17 @@ class AdminExportsTests(TestCase):
         self.assertEqual(wb_all["Leave_Requests"].cell(row=2, column=1).value, "bob")
         self.assertEqual(wb_all["Leave_Requests"].cell(row=2, column=5).value, "3")
 
-        # Per-section Excel sheet verification
+        # Separate per-section Excel sheet verification
+        wb_sum = load_workbook(
+            BytesIO(
+                self.client.get(
+                    reverse("portal:admin_export_download", args=["employee_summary", "excel"])
+                ).content
+            )
+        )
+        self.assertEqual(wb_sum.sheetnames, ["Employee_Summary"])
+        self.assertEqual(wb_sum["Employee_Summary"].max_row, 4)
+
         wb_att = load_workbook(
             BytesIO(
                 self.client.get(
@@ -237,6 +275,26 @@ class AdminExportsTests(TestCase):
             )
         )
         self.assertEqual(wb_att.sheetnames, ["Attendance_Shift"])
+
+        wb_cr_req = load_workbook(
+            BytesIO(
+                self.client.get(
+                    reverse("portal:admin_export_download", args=["cr_requests", "excel"])
+                ).content
+            )
+        )
+        self.assertEqual(wb_cr_req.sheetnames, ["CR_Requests"])
+        self.assertEqual(wb_cr_req["CR_Requests"].max_row, 2)
+
+        wb_cr_red = load_workbook(
+            BytesIO(
+                self.client.get(
+                    reverse("portal:admin_export_download", args=["cr_redemptions", "excel"])
+                ).content
+            )
+        )
+        self.assertEqual(wb_cr_red.sheetnames, ["CR_Redemptions"])
+        self.assertEqual(wb_cr_red["CR_Redemptions"].max_row, 2)
 
         wb_cr = load_workbook(
             BytesIO(

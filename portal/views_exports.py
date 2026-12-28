@@ -12,7 +12,13 @@ from .exports import (
     get_filtered_export_data,
 )
 from .forms import ExportFilterForm
-from .models import Attendance, CRRedemption, CRRequest, LeaveRequest, NightAllowanceRequest
+from .models import (
+    Attendance,
+    CRRedemption,
+    CRRequest,
+    LeaveRequest,
+    NightAllowanceRequest,
+)
 
 
 def _format_filter_summary(employee, from_date, to_date) -> str:
@@ -44,6 +50,8 @@ def admin_exports(request):
             "cr_redemptions": CRRedemption.objects.none(),
             "leave_requests": LeaveRequest.objects.none(),
             "night_allowances": NightAllowanceRequest.objects.none(),
+            "employee_summary": [],
+            "employee_summary_totals": {},
         }
 
     return render(
@@ -52,6 +60,8 @@ def admin_exports(request):
         {
             "form": form,
             "filter_query": request.GET.urlencode(),
+            "employee_summary": data["employee_summary"],
+            "employee_summary_totals": data["employee_summary_totals"],
             "attendances": data["attendances"],
             "cr_requests": data["cr_requests"],
             "cr_redemptions": data["cr_redemptions"],
@@ -85,7 +95,7 @@ def admin_export_download(request, section: str, fmt: str):
         pdf_bytes = generate_export_pdf(section=section, data=data, filter_summary=summary)
         response = HttpResponse(pdf_bytes, content_type="application/pdf")
         response["Content-Disposition"] = (
-            f'attachment; filename="portal_{section}_report_{stamp}.pdf"'
+            f'attachment; filename="mpls_noc_{section}_report_{stamp}.pdf"'
         )
         return response
 
@@ -95,6 +105,6 @@ def admin_export_download(request, section: str, fmt: str):
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
     response["Content-Disposition"] = (
-        f'attachment; filename="portal_{section}_report_{stamp}.xlsx"'
+        f'attachment; filename="mpls_noc_{section}_report_{stamp}.xlsx"'
     )
     return response
