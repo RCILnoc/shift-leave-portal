@@ -22,15 +22,13 @@ body.login-page {
     position: relative;
 }
 
-/* Macro optical-fiber wallpaper (Option 4) with gentle optical drift */
+/* Macro optical-fiber wallpaper (pixel-locked to #network-anim canvas) */
 .network-backdrop {
     position: fixed;
-    inset: -3.5%;
-    background: url("../img/login-network-bg.jpg?v=7") center center / cover no-repeat;
+    inset: 0;
+    background: url("../img/login-network-bg.jpg?v=8") center center / cover no-repeat;
     z-index: 0;
     pointer-events: none;
-    will-change: transform;
-    animation: networkDrift 20s ease-in-out infinite alternate;
 }
 
 /* Sapphire-cyan and warm-gold optical ambient glow matching Option 4 */
