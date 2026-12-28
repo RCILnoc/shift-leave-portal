@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance{% endblock %}
+
+{% block content %}
+<h2>Optional Self-Marked Attendance</h2>
+<p>Attendance is optional and informational only. You may mark Present for today or up to 4 days back.</p>
+
+<h3>Predefined Shifts</h3>
+<table border="1">
+    <thead>
+        <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>In Time</th>
+            <th>Out Time</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for shift in shifts %}
+            <tr>
+                <td>{{ shift.shift_code }}</td>
+                <td>{{ shift.shift_name }}</td>
+                <td>{{ shift.in_time|time:"H:i" }}</td>
+                <td>{{ shift.out_time|time:"H:i" }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Mark Present</h3>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Mark Present</button>
+</form>
+
+<h3>My Attendance History</h3>
+{% if attendance_rows %}
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Shift</th>
+                <th>In Time</th>
+                <th>Out Time</th>
+                <th>Status</th>
+                <th>Marked At</th>
+                <th>Holiday / CR Eligibility</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in attendance_rows %}
+                <tr>
+                    <td>{{ row.attendance.att_date|date:"Y-m-d" }}</td>
+                    <td>{{ row.attendance.shift.shift_code }} {{ row.attendance.shift.shift_name }}</td>
+                    <td>{{ row.attendance.in_time|time:"H:i" }}</td>
+                    <td>{{ row.attendance.out_time|time:"H:i" }}</td>
+                    <td>{{ row.attendance.status }}</td>
+                    <td>{{ row.attendance.marked_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        {% if row.holiday_name %}
+                            Holiday: {{ row.holiday_name }}
+                            {% if row.is_cr_eligible %}
+                                — <a href="{% url 'portal:employee_cr' %}">Eligible for CR (Apply)</a>
+                            {% elif row.has_cr_request %}
+                                — CR Applied
+                            {% endif %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No attendance records yet.</p>
+{% endif %}
+{% endblock %}

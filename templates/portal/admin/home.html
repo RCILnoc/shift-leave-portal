@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Home{% endblock %}
+
+{% block content %}
+<h2>Admin Portal</h2>
+<ul>
+    <li>Pending CR requests: {{ pending_cr_count }} (<a href="{% url 'portal:admin_cr_manage' %}">Review CR Requests</a>)</li>
+    <li>Pending CR redemption requests: {{ pending_redemption_count }} (<a href="{% url 'portal:admin_cr_redemption_manage' %}">Review CR Redemptions</a>)</li>
+    <li>Pending leave requests: {{ pending_leave_count }} (<a href="{% url 'portal:admin_leave_manage' %}">Review Leave Requests</a>)</li>
+    <li>Confirmed holidays: {{ holiday_count }} (<a href="{% url 'portal:admin_holidays_manage' %}">Upload PDF &amp; Manage Holidays</a>)</li>
+</ul>
+{% endblock %}

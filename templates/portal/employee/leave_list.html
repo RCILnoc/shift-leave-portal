@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Leave Requests{% endblock %}
+
+{% block content %}
+<h2>Leave Requests</h2>
+
+<h3>Apply for Leave</h3>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Apply for Leave</button>
+</form>
+
+<h3>My Leave Requests</h3>
+{% if leave_requests %}
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Leave Type</th>
+                <th>From Date</th>
+                <th>To Date</th>
+                <th>Days</th>
+                <th>Status</th>
+                <th>Admin Remark</th>
+                <th>Decision Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for leave in leave_requests %}
+                <tr>
+                    <td>{{ leave.get_leave_type_display }}</td>
+                    <td>{{ leave.from_date|date:"Y-m-d" }}</td>
+                    <td>{{ leave.to_date|date:"Y-m-d" }}</td>
+                    <td>{{ leave.total_days }}</td>
+                    <td>{{ leave.status }}</td>
+                    <td>{{ leave.admin_remark|default:"-" }}</td>
+                    <td>{% if leave.decided_at %}{{ leave.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No leave requests yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Holiday Calendar{% endblock %}
+
+{% block content %}
+<h2>Holiday Calendar</h2>
+
+<h3>Uploaded Holiday Calendar PDFs</h3>
+{% if holiday_files %}
+    <ul>
+        {% for hf in holiday_files %}
+            <li>
+                {{ hf.file_name }} (uploaded {{ hf.uploaded_at|date:"Y-m-d H:i" }}) —
+                <a href="{% url 'portal:holiday_file_download' hf.pk %}">Download PDF</a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No holiday calendar PDF uploaded yet.</p>
+{% endif %}
+
+<h3>Declared Holidays</h3>
+{% if holidays %}
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Holiday Date</th>
+                <th>Holiday Name</th>
+                <th>Source Calendar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for holiday in holidays %}
+                <tr>
+                    <td>{{ holiday.holiday_date|date:"Y-m-d" }}</td>
+                    <td>{{ holiday.holiday_name }}</td>
+                    <td>{{ holiday.source_file.file_name }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No holiday dates confirmed yet.</p>
+{% endif %}
+{% endblock %}

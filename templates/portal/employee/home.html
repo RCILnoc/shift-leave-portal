@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Home{% endblock %}
+
+{% block content %}
+<h2>Employee Portal</h2>
+
+<ul>
+    <li>Marked attendance records: {{ attendance_count }} (<a href="{% url 'portal:employee_attendance' %}">Mark / View Attendance</a>)</li>
+    <li>Pending CR requests: {{ pending_cr_count }} | Available credited CRs: {{ credited_cr_count }} (<a href="{% url 'portal:employee_cr' %}">My CRs</a>)</li>
+    <li>Pending CR redemptions: {{ pending_redemption_count }} (<a href="{% url 'portal:employee_cr_redeem' %}">Redeem CR</a>)</li>
+    <li>Pending leave requests: {{ pending_leave_count }} (<a href="{% url 'portal:employee_leave' %}">Leave Requests</a>)</li>
+    <li><a href="{% url 'portal:holidays_list' %}">View Holiday Calendar &amp; Download PDF</a></li>
+</ul>
+
+{% if eligible_holidays %}
+    <h3>Eligible Holidays for CR Application</h3>
+    <ul>
+        {% for item in eligible_holidays %}
+            <li>
+                {{ item.holiday.holiday_date|date:"Y-m-d" }} ({{ item.holiday.holiday_name }}) —
+                Marked Present ({{ item.attendance.shift.shift_code }}) —
+                <a href="{% url 'portal:employee_cr' %}">Apply for CR</a>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

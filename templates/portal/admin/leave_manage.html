@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - Leave Requests{% endblock %}
+
+{% block content %}
+<h2>Leave Requests</h2>
+
+<h3>Pending Leave Requests</h3>
+{% if pending_leaves %}
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Leave Type</th>
+                <th>From Date</th>
+                <th>To Date</th>
+                <th>Days</th>
+                <th>Decision</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for leave in pending_leaves %}
+                <tr>
+                    <td>{{ leave.employee.username }}</td>
+                    <td>{{ leave.get_leave_type_display }}</td>
+                    <td>{{ leave.from_date|date:"Y-m-d" }}</td>
+                    <td>{{ leave.to_date|date:"Y-m-d" }}</td>
+                    <td>{{ leave.total_days }}</td>
+                    <td>
+                        <form method="post" action="{% url 'portal:admin_leave_decide' leave.pk %}">
+                            {% csrf_token %}
+                            <input type="text" name="admin_remark" placeholder="Admin remark">
+                            <button type="submit" name="action" value="approve">Approve</button>
+                            <button type="submit" name="action" value="reject">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No pending leave requests.</p>
+{% endif %}
+
+<h3>All Leave Requests</h3>
+{% if all_leaves %}
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Leave Type</th>
+                <th>From Date</th>
+                <th>To Date</th>
+                <th>Days</th>
+                <th>Status</th>
+                <th>Admin Remark</th>
+                <th>Decision Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for leave in all_leaves %}
+                <tr>
+                    <td>{{ leave.employee.username }}</td>
+                    <td>{{ leave.get_leave_type_display }}</td>
+                    <td>{{ leave.from_date|date:"Y-m-d" }}</td>
+                    <td>{{ leave.to_date|date:"Y-m-d" }}</td>
+                    <td>{{ leave.total_days }}</td>
+                    <td>{{ leave.status }}</td>
+                    <td>{{ leave.admin_remark|default:"-" }}</td>
+                    <td>{% if leave.decided_at %}{{ leave.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No leave requests found.</p>
+{% endif %}
+{% endblock %}

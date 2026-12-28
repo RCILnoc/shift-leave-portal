@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - Manage Holidays{% endblock %}
+
+{% block content %}
+<h2>Manage Holiday Calendar</h2>
+
+<h3>Upload 1-Year Holiday Calendar PDF</h3>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="form_type" value="upload_pdf">
+    {{ upload_form.as_p }}
+    <button type="submit">Upload PDF</button>
+</form>
+
+<h3>Uploaded PDFs</h3>
+{% if holiday_files %}
+    <ul>
+        {% for hf in holiday_files %}
+            <li>
+                {{ hf.file_name }} (by {{ hf.uploaded_by.username }} on {{ hf.uploaded_at|date:"Y-m-d H:i" }}) —
+                <a href="{% url 'portal:holiday_file_download' hf.pk %}">Download PDF</a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No holiday PDFs uploaded yet.</p>
+{% endif %}
+
+<h3>Add / Confirm Holiday Date</h3>
+{% if holiday_files %}
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="add_holiday">
+        {{ holiday_form.as_p }}
+        <button type="submit">Add Holiday</button>
+    </form>
+{% else %}
+    <p>Upload a holiday calendar PDF first before adding holiday dates.</p>
+{% endif %}
+
+<h3>Confirmed Holidays</h3>
+{% if holidays %}
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Holiday Date</th>
+                <th>Holiday Name</th>
+                <th>Source PDF</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for holiday in holidays %}
+                <tr>
+                    <td>{{ holiday.holiday_date|date:"Y-m-d" }}</td>
+                    <td>{{ holiday.holiday_name }}</td>
+                    <td>{{ holiday.source_file.file_name }}</td>
+                    <td>
+                        <form method="post" action="{% url 'portal:admin_holiday_delete' holiday.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No holidays confirmed yet.</p>
+{% endif %}
+{% endblock %}
