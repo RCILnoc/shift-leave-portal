@@ -329,7 +329,7 @@ a:hover {
 
 .page-content {
     padding: 24px 26px 40px;
-    max-width: 1360px;
+    max-width: 1440px;
     width: 100%;
     margin: 0 auto;
 }
@@ -774,19 +774,19 @@ table.data-table {
 
 table.data-table thead th {
     text-align: left;
-    padding: 11px 14px;
+    padding: 10px 11px;
     background: var(--surface-subtle);
     color: var(--text-muted);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     border-bottom: 1px solid var(--border);
     white-space: nowrap;
 }
 
 table.data-table tbody td {
-    padding: 11px 14px;
+    padding: 10px 11px;
     border-bottom: 1px solid var(--border);
     color: var(--text-secondary);
     vertical-align: middle;
@@ -1218,6 +1218,348 @@ table.data-table tfoot td {
     vertical-align: middle;
 }
 
+/* Sidebar Live Pending Badges */
+.nav-badge {
+    margin-left: auto;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: #d97706;
+    color: #ffffff;
+    line-height: 1.45;
+}
+
+.nav-badge-indigo {
+    background: #4f46e5;
+}
+
+.nav-badge-green {
+    background: #059669;
+}
+
+/* Topbar Right & Quick Help Trigger */
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.help-trigger-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--blue-border);
+    background: var(--blue-bg);
+    color: var(--blue-text);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.help-trigger-btn:hover {
+    background: var(--accent-blue);
+    border-color: var(--accent-blue);
+    color: #ffffff;
+}
+
+.help-q-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent-blue);
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.help-trigger-btn:hover .help-q-icon {
+    background: #ffffff;
+    color: var(--accent-blue);
+}
+
+/* Welcome Hero & Plain-English Guided Steppers */
+.welcome-hero {
+    background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    box-shadow: 0 6px 20px rgba(11, 25, 44, 0.14);
+}
+
+.welcome-hero h3 {
+    margin: 0 0 4px;
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.welcome-hero p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: #cbd5e1;
+}
+
+.guide-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.guide-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.guide-step-num {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    border-radius: 50%;
+    background: var(--navy-900);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+}
+
+.guide-step strong {
+    display: block;
+    font-size: 0.84rem;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.guide-step span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.quick-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+}
+
+.quick-guide-tile {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: var(--surface-subtle);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.quick-guide-tile h4 {
+    margin: 0 0 4px;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+}
+
+.quick-guide-tile p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+/* Clickable Interactive Shift Cards */
+button.shift-card.is-clickable {
+    appearance: none;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+button.shift-card.is-clickable:hover {
+    border-color: var(--accent-blue);
+    background: #ffffff;
+    transform: translateY(-1px);
+}
+
+button.shift-card.is-clickable.is-selected {
+    border-color: var(--accent-blue);
+    background: var(--blue-bg);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+}
+
+.shift-select-hint {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+button.shift-card.is-selected .shift-select-hint {
+    color: var(--blue-text);
+    font-weight: 700;
+}
+
+/* Live Helper Pill (Leave Days Counter / CR Auto-Sync) */
+.live-helper-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 14px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: var(--emerald-bg);
+    border: 1px solid var(--emerald-border);
+    color: var(--emerald-text);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.live-helper-pill.is-warning {
+    background: var(--red-bg);
+    border-color: var(--red-border);
+    color: var(--red-text);
+}
+
+/* Friendly Empty State with Recovery Button */
+.empty-state-box {
+    padding: 28px 20px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Accessible Quick Help & Confirmation Modals */
+.portal-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(15, 23, 42, 0.58);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.portal-modal-backdrop[hidden] {
+    display: none !important;
+}
+
+.portal-modal {
+    width: 100%;
+    max-width: 720px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 24px 60px rgba(11, 25, 44, 0.34);
+}
+
+.portal-modal-sm {
+    max-width: 440px;
+}
+
+.portal-modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-subtle);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.portal-modal-header h3 {
+    margin: 0;
+    font-size: 1.02rem;
+    color: var(--text-primary);
+}
+
+.portal-modal-header p {
+    margin: 3px 0 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.portal-modal-close {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.portal-modal-close:hover {
+    color: var(--text-primary);
+}
+
+.portal-modal-body {
+    padding: 18px 20px;
+}
+
+.portal-modal-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-subtle);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.help-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+}
+
+.help-item {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    background: var(--surface-subtle);
+}
+
+.help-item strong {
+    display: block;
+    font-size: 0.86rem;
+    color: var(--navy-900);
+    margin-bottom: 4px;
+}
+
+.help-item p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+}
+
 @media (max-width: 760px) {
     .calendar-cell {
         min-height: 82px;
@@ -1236,13 +1578,14 @@ table.data-table tfoot td {
     align-items: center;
     gap: 6px;
     flex-wrap: nowrap;
-    min-width: 260px;
+    min-width: 220px;
 }
 
 .inline-decision-form .inline-input {
-    min-width: 120px;
-    padding: 6px 9px;
-    font-size: 0.82rem;
+    width: 112px;
+    min-width: 96px;
+    padding: 6px 8px;
+    font-size: 0.8rem;
 }
 
 /* File List */

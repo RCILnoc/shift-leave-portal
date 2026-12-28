@@ -4,8 +4,28 @@
 {% block page_title %}Night Shift Allowance Requests{% endblock %}
 
 {% block content %}
-<div class="info-banner">
-    Employees who mark <strong>Present</strong> on <strong>S3 Night (22:00&ndash;06:00)</strong> are eligible to apply for <strong>Night Allowance</strong>. Requests are sent to Admin for approval.
+<div class="guide-steps" aria-label="How Night Allowance works">
+    <div class="guide-step">
+        <span class="guide-step-num">1</span>
+        <div>
+            <strong>Mark S3 Night Attendance</strong>
+            <span>First mark Present on <strong>S3 Night (22:00&ndash;06:00)</strong> under Mark Attendance.</span>
+        </div>
+    </div>
+    <div class="guide-step">
+        <span class="guide-step-num">2</span>
+        <div>
+            <strong>Apply (Single or All)</strong>
+            <span>Pick a night date below or click <strong>Apply All Eligible</strong> to claim all at once.</span>
+        </div>
+    </div>
+    <div class="guide-step">
+        <span class="guide-step-num">3</span>
+        <div>
+            <strong>Admin Approves</strong>
+            <span>Your status updates from <em>PENDING</em> to <em>APPROVED</em> (or <em>REJECTED</em> with remark).</span>
+        </div>
+    </div>
 </div>
 
 <div class="card">
@@ -101,7 +121,10 @@
                 </table>
             </div>
         {% else %}
-            <p class="empty-state">No Night Allowance requests yet.</p>
+            <div class="empty-state-box">
+                <span>{% if has_filters %}No Night Allowance requests match your current filter.{% else %}No Night Allowance requests yet.{% endif %}</span>
+                {% if has_filters %}<a href="{% url 'portal:employee_night_allowance' %}" class="btn btn-secondary btn-sm">Clear Filters</a>{% endif %}
+            </div>
         {% endif %}
     </div>
 </div>

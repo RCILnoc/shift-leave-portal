@@ -64,7 +64,7 @@
     <div class="card-header">
         <div>
             <h3>Pending CR Requests</h3>
-            <p class="card-subtitle">Approving credits the CR against the month of the holiday worked</p>
+            <p class="card-subtitle">Type an optional remark and click Approve (credits CR to that month) or Reject</p>
         </div>
         <span class="badge badge-pending">{{ pending_crs|length }} Pending</span>
     </div>
@@ -149,7 +149,10 @@
                 </table>
             </div>
         {% else %}
-            <p class="empty-state">No CR requests found.</p>
+            <div class="empty-state-box">
+                <span>{% if has_filters %}No CR requests match your current filter.{% else %}No CR requests found.{% endif %}</span>
+                {% if has_filters %}<a href="{% url 'portal:admin_cr_manage' %}" class="btn btn-secondary btn-sm">Clear Filters</a>{% endif %}
+            </div>
         {% endif %}
     </div>
 </div>

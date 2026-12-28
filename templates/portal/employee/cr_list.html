@@ -4,6 +4,30 @@
 {% block page_title %}Compensatory Leave (CR) Requests{% endblock %}
 
 {% block content %}
+<div class="guide-steps" aria-label="How CR works">
+    <div class="guide-step">
+        <span class="guide-step-num">1</span>
+        <div>
+            <strong>Work on a Company Holiday</strong>
+            <span>Mark Present on any date listed in the Holiday Calendar to become eligible for CR (Comp-Off).</span>
+        </div>
+    </div>
+    <div class="guide-step">
+        <span class="guide-step-num">2</span>
+        <div>
+            <strong>Submit CR Request Here</strong>
+            <span>Pick your eligible holiday date below and click <strong>Apply for CR</strong>.</span>
+        </div>
+    </div>
+    <div class="guide-step">
+        <span class="guide-step-num">3</span>
+        <div>
+            <strong>Redeem Once Credited</strong>
+            <span>When Admin marks it <em>CREDITED</em>, go to <strong>Redeem CR</strong> to take 1 compensatory day off.</span>
+        </div>
+    </div>
+</div>
+
 <div class="card">
     <div class="card-header">
         <div>
@@ -95,7 +119,10 @@
                 </table>
             </div>
         {% else %}
-            <p class="empty-state">No CR requests yet.</p>
+            <div class="empty-state-box">
+                <span>{% if has_filters %}No CR requests match your current filter.{% else %}No CR requests yet.{% endif %}</span>
+                {% if has_filters %}<a href="{% url 'portal:employee_cr' %}" class="btn btn-secondary btn-sm">Clear Filters</a>{% endif %}
+            </div>
         {% endif %}
     </div>
 </div>

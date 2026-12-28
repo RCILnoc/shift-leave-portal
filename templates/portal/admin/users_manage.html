@@ -165,7 +165,7 @@
                                         <a href="{% url 'portal:admin_user_edit' u.pk %}" class="btn btn-secondary btn-sm">Edit</a>
                                         <a href="{% url 'portal:admin_user_password' u.pk %}" class="btn btn-secondary btn-sm">Reset Password</a>
                                         {% if u.pk != request.user.pk %}
-                                            <form method="post" action="{% url 'portal:admin_user_toggle_active' u.pk %}" style="display:inline;">
+                                            <form method="post" action="{% url 'portal:admin_user_toggle_active' u.pk %}" style="display:inline;" {% if u.is_active %}data-confirm="Deactivate account '{{ u.username }}'? They will not be able to sign in until reactivated (their past records are preserved)."{% endif %}>
                                                 {% csrf_token %}
                                                 {% if u.is_active %}
                                                     <button type="submit" class="btn btn-danger btn-sm">Deactivate</button>
@@ -182,7 +182,10 @@
                 </table>
             </div>
         {% else %}
-            <p class="empty-state">No users found.</p>
+            <div class="empty-state-box">
+                <span>{% if has_filters %}No users match your current filter.{% else %}No users found.{% endif %}</span>
+                {% if has_filters %}<a href="{% url 'portal:admin_users_manage' %}" class="btn btn-secondary btn-sm">Clear Filters</a>{% endif %}
+            </div>
         {% endif %}
     </div>
 </div>

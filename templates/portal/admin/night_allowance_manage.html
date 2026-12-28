@@ -55,7 +55,7 @@
     <div class="card-header">
         <div>
             <h3>Pending Night Allowance Requests</h3>
-            <p class="card-subtitle">Employees who completed S3 Night (22:00&ndash;06:00) shift and requested Night Allowance</p>
+            <p class="card-subtitle">Type an optional remark and click Approve or Reject for employees who worked S3 Night (22:00&ndash;06:00)</p>
         </div>
         <span class="badge badge-pending">{{ pending_night_allowances|length }} Pending</span>
     </div>
@@ -136,7 +136,10 @@
                 </table>
             </div>
         {% else %}
-            <p class="empty-state">No Night Allowance requests found.</p>
+            <div class="empty-state-box">
+                <span>{% if has_filters %}No Night Allowance requests match your current filter.{% else %}No Night Allowance requests found.{% endif %}</span>
+                {% if has_filters %}<a href="{% url 'portal:admin_night_allowance_manage' %}" class="btn btn-secondary btn-sm">Clear Filters</a>{% endif %}
+            </div>
         {% endif %}
     </div>
 </div>

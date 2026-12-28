@@ -55,7 +55,7 @@
     <div class="card-header">
         <div>
             <h3>Pending CR Redemptions</h3>
-            <p class="card-subtitle">Review which credited month's CR each employee is redeeming</p>
+            <p class="card-subtitle">Check which credited month is being used, add an optional remark, then click Approve or Reject</p>
         </div>
         <span class="badge badge-pending">{{ pending_redemptions|length }} Pending</span>
     </div>
@@ -140,7 +140,10 @@
                 </table>
             </div>
         {% else %}
-            <p class="empty-state">No CR redemption requests found.</p>
+            <div class="empty-state-box">
+                <span>{% if has_filters %}No CR redemptions match your current filter.{% else %}No CR redemption requests found.{% endif %}</span>
+                {% if has_filters %}<a href="{% url 'portal:admin_cr_redemption_manage' %}" class="btn btn-secondary btn-sm">Clear Filters</a>{% endif %}
+            </div>
         {% endif %}
     </div>
 </div>

@@ -35,18 +35,22 @@
                         <a href="{% url 'portal:admin_cr_manage' %}" class="nav-link {% if current == 'admin_cr_manage' %}active{% endif %}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                             <span>CR Requests</span>
+                            {% if nav_pending_cr %}<span class="nav-badge" title="{{ nav_pending_cr }} pending CR requests">{{ nav_pending_cr }}</span>{% endif %}
                         </a>
                         <a href="{% url 'portal:admin_cr_redemption_manage' %}" class="nav-link {% if current == 'admin_cr_redemption_manage' %}active{% endif %}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
                             <span>CR Redemptions</span>
+                            {% if nav_pending_redemptions %}<span class="nav-badge" title="{{ nav_pending_redemptions }} pending CR redemptions">{{ nav_pending_redemptions }}</span>{% endif %}
                         </a>
                         <a href="{% url 'portal:admin_leave_manage' %}" class="nav-link {% if current == 'admin_leave_manage' %}active{% endif %}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                             <span>Leave Requests</span>
+                            {% if nav_pending_leaves %}<span class="nav-badge" title="{{ nav_pending_leaves }} pending leave requests">{{ nav_pending_leaves }}</span>{% endif %}
                         </a>
                         <a href="{% url 'portal:admin_night_allowance_manage' %}" class="nav-link {% if current == 'admin_night_allowance_manage' %}active{% endif %}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                             <span>Night Allowances</span>
+                            {% if nav_pending_night_allowances %}<span class="nav-badge nav-badge-indigo" title="{{ nav_pending_night_allowances }} pending night allowances">{{ nav_pending_night_allowances }}</span>{% endif %}
                         </a>
 
                         <div class="nav-section-label">Calendar &amp; Reports</div>
@@ -94,10 +98,12 @@
                         <a href="{% url 'portal:employee_night_allowance' %}" class="nav-link {% if current == 'employee_night_allowance' %}active{% endif %}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                             <span>Night Allowance</span>
+                            {% if nav_eligible_night_count %}<span class="nav-badge nav-badge-indigo" title="{{ nav_eligible_night_count }} eligible S3 night shifts to claim">{{ nav_eligible_night_count }}</span>{% endif %}
                         </a>
                         <a href="{% url 'portal:employee_cr' %}" class="nav-link {% if current == 'employee_cr' %}active{% endif %}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                             <span>My CRs</span>
+                            {% if nav_eligible_cr_count %}<span class="nav-badge nav-badge-green" title="{{ nav_eligible_cr_count }} eligible holiday(s) to claim CR">{{ nav_eligible_cr_count }}</span>{% endif %}
                         </a>
                         <a href="{% url 'portal:employee_cr_redeem' %}" class="nav-link {% if current == 'employee_cr_redeem' %}active{% endif %}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
@@ -150,7 +156,15 @@
                     </button>
                     <h2 class="topbar-title">{% block page_title %}IPMPL NOC AMS{% endblock %}</h2>
                 </div>
-                <div id="live-clock" class="topbar-clock" aria-live="off">IPMPL NOC</div>
+                <div class="topbar-right">
+                    {% if user.is_authenticated %}
+                        <button type="button" id="help-modal-open" class="help-trigger-btn" title="Open plain-English portal guide">
+                            <span class="help-q-icon" aria-hidden="true">?</span>
+                            <span>Quick Help</span>
+                        </button>
+                    {% endif %}
+                    <div id="live-clock" class="topbar-clock" aria-live="off">IPMPL NOC</div>
+                </div>
             </header>
 
             <main class="page-content">
@@ -169,6 +183,100 @@
             </main>
         </div>
     </div>
+
+    {% if user.is_authenticated %}
+        <!-- Plain-English Quick Help & Glossary Modal -->
+        <div id="help-modal" class="portal-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+            <div class="portal-modal">
+                <div class="portal-modal-header">
+                    <div>
+                        <h3 id="help-modal-title">Quick Help &amp; Simple Guide</h3>
+                        <p>Plain-English explanation of every term and button in IPMPL NOC AMS</p>
+                    </div>
+                    <button type="button" class="portal-modal-close" data-modal-close="help-modal" aria-label="Close help">&times;</button>
+                </div>
+                <div class="portal-modal-body">
+                    {% if user.is_admin_role %}
+                        <div class="help-grid">
+                            <div class="help-item">
+                                <strong>1. Approval Queues</strong>
+                                <p>Numbers in the left menu show pending requests. Open any queue, type an optional remark, and click <strong>Approve</strong> or <strong>Reject</strong>.</p>
+                            </div>
+                            <div class="help-item">
+                                <strong>2. Regular Attendance</strong>
+                                <p>Employee attendance is optional &amp; self-marked — you do <em>not</em> need to approve it. View it anytime on <strong>Shift &amp; Leave Calendar</strong> or <strong>Reports</strong>.</p>
+                            </div>
+                            <div class="help-item">
+                                <strong>3. CR vs CR Redemption</strong>
+                                <p><strong>CR Request</strong> = employee worked on a company holiday to earn 1 day off (<em>CREDITED</em>). <strong>CR Redemption</strong> = employee using that credited day off.</p>
+                            </div>
+                            <div class="help-item">
+                                <strong>4. Night Allowance (S3)</strong>
+                                <p>Employees who work <strong>S3 Night (22:00&ndash;06:00)</strong> can claim Night Allowance. Review and approve/reject under <strong>Night Allowances</strong>.</p>
+                            </div>
+                            <div class="help-item">
+                                <strong>5. Reports &amp; Exports</strong>
+                                <p>Filter by Employee, Shift, Status, Leave Type, or Dates, then download either the complete All-Employee report or any individual section in <strong>PDF</strong> or <strong>Excel</strong>.</p>
+                            </div>
+                            <div class="help-item">
+                                <strong>6. Holiday Calendar &amp; Users</strong>
+                                <p>Upload the yearly PDF and add holiday dates in <strong>Manage Holidays</strong>. Add, edit, reset passwords, or deactivate accounts in <strong>User Management</strong>.</p>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="help-grid">
+                            <div class="help-item">
+                                <strong>Mark Attendance</strong>
+                                <p>Tap your shift card (<strong>S1–S4</strong>), pick today or any of the last 4 days, and click <strong>Mark Present</strong>. Attendance is optional and needs no admin approval.</p>
+                            </div>
+                            <div class="help-item">
+                                <strong>What is Night Allowance?</strong>
+                                <p>Whenever you mark Present on <strong>S3 Night (22:00&ndash;06:00)</strong>, go to <strong>Night Allowance</strong> and click Apply so Admin can approve your night shift allowance.</p>
+                            </div>
+                            <div class="help-item">
+                                <strong>What is CR (Comp-Off)?</strong>
+                                <p><strong>CR = Compensatory Leave.</strong> If you work on a declared company holiday, apply under <strong>My CRs</strong>. Once Admin approves (<em>CREDITED</em>), use <strong>Redeem CR</strong> to take 1 day off.</p>
+                            </div>
+                            <div class="help-item">
+                                <strong>Leave Types Explained</strong>
+                                <p><strong>CL</strong> = Casual Leave, <strong>Paid Leave</strong> = Earned/Annual Leave, <strong>Medical Leave</strong> = Sick Leave. Pick the same From &amp; To date for 1 day, or a range for multiple days.</p>
+                            </div>
+                            <div class="help-item">
+                                <strong>Status Badges Meaning</strong>
+                                <p><span class="badge badge-pending">PENDING</span> Waiting for Admin &middot; <span class="badge badge-credited">CREDITED</span> CR ready to use &middot; <span class="badge badge-approved">APPROVED</span> Accepted &middot; <span class="badge badge-rejected">REJECTED</span> Check Admin Remark.</p>
+                            </div>
+                            <div class="help-item">
+                                <strong>My Calendar</strong>
+                                <p>See all your shifts, holidays, leaves, CRs, and night allowances in one monthly view. Click any date box to inspect full details.</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="portal-modal-footer">
+                    <button type="button" class="btn btn-primary" data-modal-close="help-modal">Got it, Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reusable Confirmation Modal for Destructive Actions -->
+        <div id="confirm-modal" class="portal-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+            <div class="portal-modal portal-modal-sm">
+                <div class="portal-modal-header">
+                    <div>
+                        <h3 id="confirm-modal-title">Please Confirm Action</h3>
+                    </div>
+                    <button type="button" class="portal-modal-close" data-modal-close="confirm-modal" aria-label="Cancel">&times;</button>
+                </div>
+                <div class="portal-modal-body">
+                    <p id="confirm-modal-message" style="margin:0; font-size:0.92rem; line-height:1.5;"></p>
+                </div>
+                <div class="portal-modal-footer">
+                    <button type="button" class="btn btn-secondary" data-modal-close="confirm-modal">Cancel</button>
+                    <button type="button" id="confirm-modal-proceed" class="btn btn-danger">Yes, Continue</button>
+                </div>
+            </div>
+        </div>
+    {% endif %}
 
     <script src="{% static 'portal/js/app.js' %}"></script>
     {% block extra_js %}{% endblock %}

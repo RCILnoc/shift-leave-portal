@@ -60,7 +60,7 @@
     <div class="card-header">
         <div>
             <h3>Pending Leave Requests</h3>
-            <p class="card-subtitle">Approve or reject employee CL, Paid Leave, and Medical Leave requests</p>
+            <p class="card-subtitle">Type an optional remark and click Approve or Reject &mdash; the employee sees your decision immediately</p>
         </div>
         <span class="badge badge-pending">{{ pending_leaves|length }} Pending</span>
     </div>
@@ -145,7 +145,10 @@
                 </table>
             </div>
         {% else %}
-            <p class="empty-state">No leave requests found.</p>
+            <div class="empty-state-box">
+                <span>{% if has_filters %}No leave requests match your current filter.{% else %}No leave requests found.{% endif %}</span>
+                {% if has_filters %}<a href="{% url 'portal:admin_leave_manage' %}" class="btn btn-secondary btn-sm">Clear Filters</a>{% endif %}
+            </div>
         {% endif %}
     </div>
 </div>

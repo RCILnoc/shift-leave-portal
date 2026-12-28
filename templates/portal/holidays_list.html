@@ -86,7 +86,10 @@
                 </table>
             </div>
         {% else %}
-            <p class="empty-state">No holiday dates confirmed yet.</p>
+            <div class="empty-state-box">
+                <span>{% if has_filters %}No declared holidays match your current filter.{% else %}No holiday dates confirmed yet.{% endif %}</span>
+                {% if has_filters %}<a href="{% url 'portal:holidays_list' %}" class="btn btn-secondary btn-sm">Clear Filters</a>{% endif %}
+            </div>
         {% endif %}
     </div>
 </div>

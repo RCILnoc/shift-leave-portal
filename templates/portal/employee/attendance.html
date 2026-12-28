@@ -4,21 +4,41 @@
 {% block page_title %}Optional Self-Marked Attendance{% endblock %}
 
 {% block content %}
-<div class="info-banner">
-    Attendance is optional and informational only (no admin approval or late/absent penalties). You may mark <strong>Present</strong> for today or up to <strong>4 days back</strong> (5 calendar dates total). Shift in/out times are copied automatically.
+<div class="guide-steps" aria-label="How to mark attendance">
+    <div class="guide-step">
+        <span class="guide-step-num">1</span>
+        <div>
+            <strong>Tap Your Shift Card</strong>
+            <span>Click S1, S2, S3 Night, or S4 below &mdash; it automatically selects your shift and timings.</span>
+        </div>
+    </div>
+    <div class="guide-step">
+        <span class="guide-step-num">2</span>
+        <div>
+            <strong>Pick Date (Today or Last 4 Days)</strong>
+            <span>Only today and the last 4 days can be marked. Future dates are blocked.</span>
+        </div>
+    </div>
+    <div class="guide-step">
+        <span class="guide-step-num">3</span>
+        <div>
+            <strong>Click &ldquo;Mark Present&rdquo;</strong>
+            <span>Optional &amp; self-marked (no Admin approval needed). S3 Night unlocks Night Allowance; Holidays unlock CR.</span>
+        </div>
+    </div>
 </div>
 
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>Predefined 8-Hour Shifts</h3>
-            <p class="card-subtitle">Select one of the 4 predefined shifts below when marking Present</p>
+            <h3>Step 1: Tap Your 8-Hour Shift</h3>
+            <p class="card-subtitle">Click any shift box below to select it automatically in the form</p>
         </div>
     </div>
     <div class="card-body">
         <div class="shift-grid">
             {% for shift in shifts %}
-                <div class="shift-card">
+                <button type="button" class="shift-card is-clickable" data-shift-id="{{ shift.pk }}" aria-pressed="false">
                     <div class="shift-card-top">
                         <span class="shift-code">{{ shift.shift_code }}</span>
                         <span class="shift-name">{{ shift.shift_name }}</span>
@@ -26,8 +46,10 @@
                     <div class="shift-time">{{ shift.in_time|time:"H:i" }} &ndash; {{ shift.out_time|time:"H:i" }}</div>
                     {% if shift.shift_code == "S3" %}
                         <div><span class="badge badge-night">Night Allowance Eligible</span></div>
+                    {% else %}
+                        <span class="shift-select-hint">Click to select shift</span>
                     {% endif %}
-                </div>
+                </button>
             {% endfor %}
         </div>
     </div>
@@ -143,7 +165,10 @@
                 </table>
             </div>
         {% else %}
-            <p class="empty-state">No attendance records yet.</p>
+            <div class="empty-state-box">
+                <span>{% if has_filters %}No attendance records match your current filter.{% else %}No attendance records yet. Tap a shift above and click Mark Present to add your first entry.{% endif %}</span>
+                {% if has_filters %}<a href="{% url 'portal:employee_attendance' %}" class="btn btn-secondary btn-sm">Clear Filters</a>{% endif %}
+            </div>
         {% endif %}
     </div>
 </div>

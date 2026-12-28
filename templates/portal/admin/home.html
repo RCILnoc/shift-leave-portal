@@ -4,6 +4,23 @@
 {% block page_title %}Admin Dashboard{% endblock %}
 
 {% block content %}
+<div class="welcome-hero">
+    <div>
+        <h3>Welcome, {{ user.first_name|default:user.username }}!</h3>
+        <p>
+            {% if nav_total_pending %}
+                You have <strong>{{ nav_total_pending }}</strong> pending request(s) waiting for review. Regular attendance is optional &amp; self-marked (no approval needed).
+            {% else %}
+                All caught up &mdash; zero pending approvals right now! Regular attendance is optional &amp; self-marked.
+            {% endif %}
+        </p>
+    </div>
+    <div class="btn-group">
+        <a href="{% url 'portal:calendar_view' %}" class="btn btn-success">Open Team Calendar</a>
+        <a href="{% url 'portal:admin_exports' %}" class="btn btn-secondary">Download Reports</a>
+    </div>
+</div>
+
 <div class="stats-grid">
     <div class="stat-card accent-amber">
         <span class="stat-label">Pending CR Requests</span>
@@ -35,20 +52,47 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>Quick Administration</h3>
-            <p class="card-subtitle">Approve requests, manage the holiday calendar, or extract PDF/Excel reports</p>
+            <h3>Admin Quick Guide (4 Simple Areas)</h3>
+            <p class="card-subtitle">Not sure where to start? Pick any task below</p>
         </div>
     </div>
     <div class="card-body">
-        <div class="btn-group">
-            <a href="{% url 'portal:admin_cr_manage' %}" class="btn btn-primary">Review CR Requests</a>
-            <a href="{% url 'portal:admin_cr_redemption_manage' %}" class="btn btn-secondary">Review CR Redemptions</a>
-            <a href="{% url 'portal:admin_leave_manage' %}" class="btn btn-secondary">Review Leave Requests</a>
-            <a href="{% url 'portal:admin_night_allowance_manage' %}" class="btn btn-secondary">Review Night Allowances</a>
-            <a href="{% url 'portal:calendar_view' %}" class="btn btn-secondary">Team Calendar</a>
-            <a href="{% url 'portal:admin_holidays_manage' %}" class="btn btn-secondary">Upload PDF &amp; Holidays</a>
-            <a href="{% url 'portal:admin_users_manage' %}" class="btn btn-secondary">Manage Users</a>
-            <a href="{% url 'portal:admin_exports' %}" class="btn btn-excel">View &amp; Download Reports (PDF / Excel)</a>
+        <div class="quick-guide-grid">
+            <div class="quick-guide-tile">
+                <div>
+                    <h4>1. Approve Pending Requests</h4>
+                    <p>Numbers in the left menu show waiting requests. Type an optional remark and click <strong>Approve</strong> or <strong>Reject</strong>.</p>
+                </div>
+                <div class="btn-group">
+                    <a href="{% url 'portal:admin_cr_manage' %}" class="btn btn-primary btn-sm">CRs</a>
+                    <a href="{% url 'portal:admin_leave_manage' %}" class="btn btn-secondary btn-sm">Leaves</a>
+                    <a href="{% url 'portal:admin_night_allowance_manage' %}" class="btn btn-secondary btn-sm">Night Allowance</a>
+                </div>
+            </div>
+            <div class="quick-guide-tile">
+                <div>
+                    <h4>2. View Team Calendar</h4>
+                    <p>See daily headcount, night shifts, leaves, and holidays for all employees, or filter by one employee or shift.</p>
+                </div>
+                <a href="{% url 'portal:calendar_view' %}" class="btn btn-secondary btn-sm">Open Team Calendar</a>
+            </div>
+            <div class="quick-guide-tile">
+                <div>
+                    <h4>3. Extract PDF &amp; Excel Reports</h4>
+                    <p>Download the complete All-Employee report or separate CR Request, CR Redemption, Leave, and Night Allowance reports.</p>
+                </div>
+                <a href="{% url 'portal:admin_exports' %}" class="btn btn-excel btn-sm">Reports &amp; Exports</a>
+            </div>
+            <div class="quick-guide-tile">
+                <div>
+                    <h4>4. Holidays &amp; User Accounts</h4>
+                    <p>Upload the yearly holiday PDF, add holiday dates, or create/edit/reset passwords for NOC staff.</p>
+                </div>
+                <div class="btn-group">
+                    <a href="{% url 'portal:admin_holidays_manage' %}" class="btn btn-secondary btn-sm">Holidays</a>
+                    <a href="{% url 'portal:admin_users_manage' %}" class="btn btn-secondary btn-sm">Users</a>
+                </div>
+            </div>
         </div>
     </div>
 </div>

@@ -4,6 +4,17 @@
 {% block page_title %}Employee Dashboard{% endblock %}
 
 {% block content %}
+<div class="welcome-hero">
+    <div>
+        <h3>Welcome, {{ user.first_name|default:user.username }}!</h3>
+        <p>Everything you need in one place: mark your shift attendance, claim Night Allowance or Holiday CR, apply for leave, and check your calendar.</p>
+    </div>
+    <div class="btn-group">
+        <a href="{% url 'portal:employee_attendance' %}" class="btn btn-success">Mark Today&rsquo;s Attendance</a>
+        <a href="{% url 'portal:calendar_view' %}" class="btn btn-secondary">Open My Calendar</a>
+    </div>
+</div>
+
 <div class="stats-grid">
     <div class="stat-card accent-blue">
         <span class="stat-label">Marked Attendance</span>
@@ -73,19 +84,46 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>Quick Actions</h3>
-            <p class="card-subtitle">Optional self-marked attendance, calendar, night allowance, CR applications, and leave requests</p>
+            <h3>How to Use This Portal (Simple 4-Step Guide)</h3>
+            <p class="card-subtitle">Not sure where to click? Pick what you want to do below</p>
         </div>
     </div>
     <div class="card-body">
-        <div class="btn-group">
-            <a href="{% url 'portal:employee_attendance' %}" class="btn btn-primary">Mark Present</a>
-            <a href="{% url 'portal:calendar_view' %}" class="btn btn-secondary">View My Calendar</a>
-            <a href="{% url 'portal:employee_night_allowance' %}" class="btn btn-secondary">Night Allowance</a>
-            <a href="{% url 'portal:employee_cr' %}" class="btn btn-secondary">Apply for CR</a>
-            <a href="{% url 'portal:employee_cr_redeem' %}" class="btn btn-secondary">Redeem CR</a>
-            <a href="{% url 'portal:employee_leave' %}" class="btn btn-secondary">Apply for Leave</a>
-            <a href="{% url 'portal:holidays_list' %}" class="btn btn-secondary">Holiday Calendar &amp; PDF</a>
+        <div class="quick-guide-grid">
+            <div class="quick-guide-tile">
+                <div>
+                    <h4>1. Mark Daily Attendance</h4>
+                    <p>Tap your shift (S1&ndash;S4) and click <strong>Mark Present</strong> for today or any of the last 4 days. It is optional and needs no admin approval.</p>
+                </div>
+                <a href="{% url 'portal:employee_attendance' %}" class="btn btn-primary btn-sm">Go to Mark Attendance</a>
+            </div>
+            <div class="quick-guide-tile">
+                <div>
+                    <h4>2. Worked S3 Night Shift?</h4>
+                    <p>Marking Present on <strong>S3 Night (22:00&ndash;06:00)</strong> makes you eligible for <strong>Night Allowance</strong>. Submit it for Admin approval.</p>
+                </div>
+                <a href="{% url 'portal:employee_night_allowance' %}" class="btn btn-secondary btn-sm">Claim Night Allowance</a>
+            </div>
+            <div class="quick-guide-tile">
+                <div>
+                    <h4>3. Worked on a Holiday?</h4>
+                    <p>Apply for <strong>CR (Comp-Off Leave)</strong> under My CRs. Once Admin marks it <em>CREDITED</em>, use <strong>Redeem CR</strong> to take 1 day off.</p>
+                </div>
+                <div class="btn-group">
+                    <a href="{% url 'portal:employee_cr' %}" class="btn btn-secondary btn-sm">My CRs</a>
+                    <a href="{% url 'portal:employee_cr_redeem' %}" class="btn btn-secondary btn-sm">Redeem CR</a>
+                </div>
+            </div>
+            <div class="quick-guide-tile">
+                <div>
+                    <h4>4. Leave &amp; Monthly Calendar</h4>
+                    <p>Apply for <strong>CL</strong> (Casual), <strong>Paid</strong>, or <strong>Medical Leave</strong>, or view all your shifts and holidays on <strong>My Calendar</strong>.</p>
+                </div>
+                <div class="btn-group">
+                    <a href="{% url 'portal:employee_leave' %}" class="btn btn-secondary btn-sm">Apply Leave</a>
+                    <a href="{% url 'portal:calendar_view' %}" class="btn btn-secondary btn-sm">My Calendar</a>
+                </div>
+            </div>
         </div>
     </div>
 </div>

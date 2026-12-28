@@ -121,7 +121,7 @@
                                 <td>{{ holiday.holiday_name }}</td>
                                 <td>{{ holiday.source_file.file_name }}</td>
                                 <td>
-                                    <form method="post" action="{% url 'portal:admin_holiday_delete' holiday.pk %}">
+                                    <form method="post" action="{% url 'portal:admin_holiday_delete' holiday.pk %}" data-confirm="Delete holiday '{{ holiday.holiday_name }}' ({{ holiday.holiday_date|date:'Y-m-d' }})?">
                                         {% csrf_token %}
                                         <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                     </form>
@@ -132,7 +132,10 @@
                 </table>
             </div>
         {% else %}
-            <p class="empty-state">No holidays confirmed yet.</p>
+            <div class="empty-state-box">
+                <span>{% if has_filters %}No holidays match your current filter.{% else %}No holidays confirmed yet.{% endif %}</span>
+                {% if has_filters %}<a href="{% url 'portal:admin_holidays_manage' %}" class="btn btn-secondary btn-sm">Clear Filters</a>{% endif %}
+            </div>
         {% endif %}
     </div>
 </div>
