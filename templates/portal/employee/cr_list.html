@@ -1,52 +1,72 @@
 {% extends "base.html" %}
 
 {% block title %}My CR Requests{% endblock %}
+{% block page_title %}Compensatory Leave (CR) Requests{% endblock %}
 
 {% block content %}
-<h2>Compensatory Leave (CR) Requests</h2>
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Apply for CR</h3>
+            <p class="card-subtitle">Earn Compensatory Leave by working on a declared company holiday</p>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if eligible_holidays %}
+            <form method="post" class="styled-form">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">Apply for CR</button>
+            </form>
+        {% else %}
+            <p class="empty-state">No eligible holiday dates available. Mark Present on a declared company holiday first.</p>
+        {% endif %}
+    </div>
+</div>
 
-<h3>Apply for CR</h3>
-{% if eligible_holidays %}
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Apply for CR</button>
-    </form>
-{% else %}
-    <p>No eligible holiday dates available. Mark Present on a declared company holiday first.</p>
-{% endif %}
-
-<h3>My CR History</h3>
-{% if cr_requests %}
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Holiday Date</th>
-                <th>Holiday Month</th>
-                <th>Shift</th>
-                <th>Status</th>
-                <th>Credited Month</th>
-                <th>Redeemed Month</th>
-                <th>Admin Remark</th>
-                <th>Decision Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for cr in cr_requests %}
-                <tr>
-                    <td>{{ cr.holiday_date|date:"Y-m-d" }}</td>
-                    <td>{{ cr.holiday_month }}</td>
-                    <td>{{ cr.shift.shift_code }} {{ cr.shift.shift_name }}</td>
-                    <td>{{ cr.status }}</td>
-                    <td>{{ cr.credited_month|default:"-" }}</td>
-                    <td>{{ cr.redeemed_month_display|default:"-" }}</td>
-                    <td>{{ cr.admin_remark|default:"-" }}</td>
-                    <td>{% if cr.decided_at %}{{ cr.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No CR requests yet.</p>
-{% endif %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>My CR History</h3>
+            <p class="card-subtitle">All pending, credited, redeemed, and rejected CR requests</p>
+        </div>
+        <a href="{% url 'portal:employee_cr_redeem' %}" class="btn btn-secondary btn-sm">Go to Redeem CR</a>
+    </div>
+    <div class="card-body no-pad">
+        {% if cr_requests %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Holiday Date</th>
+                            <th>Holiday Month</th>
+                            <th>Shift</th>
+                            <th>Status</th>
+                            <th>Credited Month</th>
+                            <th>Redeemed Month</th>
+                            <th>Admin Remark</th>
+                            <th>Decision Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cr in cr_requests %}
+                            <tr>
+                                <td class="nowrap"><strong>{{ cr.holiday_date|date:"Y-m-d" }}</strong></td>
+                                <td class="nowrap">{{ cr.holiday_month }}</td>
+                                <td class="nowrap">{{ cr.shift.shift_code }} {{ cr.shift.shift_name }}</td>
+                                <td><span class="badge badge-{{ cr.status|lower }}">{{ cr.status }}</span></td>
+                                <td class="nowrap">{{ cr.credited_month|default:"-" }}</td>
+                                <td class="nowrap">{{ cr.redeemed_month_display|default:"-" }}</td>
+                                <td>{{ cr.admin_remark|default:"-" }}</td>
+                                <td class="nowrap">{% if cr.decided_at %}{{ cr.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No CR requests yet.</p>
+        {% endif %}
+    </div>
+</div>
 {% endblock %}

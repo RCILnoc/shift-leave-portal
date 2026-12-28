@@ -1,28 +1,64 @@
 {% extends "base.html" %}
 
-{% block title %}Employee Home{% endblock %}
+{% block title %}Employee Dashboard{% endblock %}
+{% block page_title %}Employee Dashboard{% endblock %}
 
 {% block content %}
-<h2>Employee Portal</h2>
-
-<ul>
-    <li>Marked attendance records: {{ attendance_count }} (<a href="{% url 'portal:employee_attendance' %}">Mark / View Attendance</a>)</li>
-    <li>Pending CR requests: {{ pending_cr_count }} | Available credited CRs: {{ credited_cr_count }} (<a href="{% url 'portal:employee_cr' %}">My CRs</a>)</li>
-    <li>Pending CR redemptions: {{ pending_redemption_count }} (<a href="{% url 'portal:employee_cr_redeem' %}">Redeem CR</a>)</li>
-    <li>Pending leave requests: {{ pending_leave_count }} (<a href="{% url 'portal:employee_leave' %}">Leave Requests</a>)</li>
-    <li><a href="{% url 'portal:holidays_list' %}">View Holiday Calendar &amp; Download PDF</a></li>
-</ul>
+<div class="stats-grid">
+    <div class="stat-card accent-blue">
+        <span class="stat-label">Marked Attendance</span>
+        <span class="stat-value">{{ attendance_count }}</span>
+        <a href="{% url 'portal:employee_attendance' %}" class="stat-link">Mark / View Attendance &rarr;</a>
+    </div>
+    <div class="stat-card accent-amber">
+        <span class="stat-label">Pending CR Requests</span>
+        <span class="stat-value">{{ pending_cr_count }}</span>
+        <a href="{% url 'portal:employee_cr' %}" class="stat-link">View My CRs &rarr;</a>
+    </div>
+    <div class="stat-card accent-emerald">
+        <span class="stat-label">Available Credited CRs</span>
+        <span class="stat-value">{{ credited_cr_count }}</span>
+        <a href="{% url 'portal:employee_cr_redeem' %}" class="stat-link">Redeem CR ({{ pending_redemption_count }} pending) &rarr;</a>
+    </div>
+    <div class="stat-card accent-cyan">
+        <span class="stat-label">Pending Leave Requests</span>
+        <span class="stat-value">{{ pending_leave_count }}</span>
+        <a href="{% url 'portal:employee_leave' %}" class="stat-link">Manage Leave Requests &rarr;</a>
+    </div>
+</div>
 
 {% if eligible_holidays %}
-    <h3>Eligible Holidays for CR Application</h3>
-    <ul>
-        {% for item in eligible_holidays %}
-            <li>
-                {{ item.holiday.holiday_date|date:"Y-m-d" }} ({{ item.holiday.holiday_name }}) —
-                Marked Present ({{ item.attendance.shift.shift_code }}) —
-                <a href="{% url 'portal:employee_cr' %}">Apply for CR</a>
-            </li>
-        {% endfor %}
-    </ul>
+    <div class="eligible-banner">
+        <h3>Eligible Holidays for CR Application</h3>
+        <ul class="eligible-list">
+            {% for item in eligible_holidays %}
+                <li>
+                    <span>
+                        <strong>{{ item.holiday.holiday_date|date:"Y-m-d" }}</strong> — {{ item.holiday.holiday_name }}
+                        (Marked Present: {{ item.attendance.shift.shift_code }})
+                    </span>
+                    <a href="{% url 'portal:employee_cr' %}" class="btn btn-success btn-sm">Apply for CR</a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
 {% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Quick Actions</h3>
+            <p class="card-subtitle">Optional self-marked attendance, CR applications, leave requests, and holiday calendar</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="btn-group">
+            <a href="{% url 'portal:employee_attendance' %}" class="btn btn-primary">Mark Present</a>
+            <a href="{% url 'portal:employee_cr' %}" class="btn btn-secondary">Apply for CR</a>
+            <a href="{% url 'portal:employee_cr_redeem' %}" class="btn btn-secondary">Redeem CR</a>
+            <a href="{% url 'portal:employee_leave' %}" class="btn btn-secondary">Apply for Leave</a>
+            <a href="{% url 'portal:holidays_list' %}" class="btn btn-secondary">Holiday Calendar &amp; PDF</a>
+        </div>
+    </div>
+</div>
 {% endblock %}

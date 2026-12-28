@@ -1,178 +1,214 @@
 {% extends "base.html" %}
 
-{% block title %}Admin - Reports & Exports{% endblock %}
+{% block title %}Admin — Reports & Exports{% endblock %}
+{% block page_title %}Reports &amp; Exports (View / PDF / Excel){% endblock %}
 
 {% block content %}
-<h2>Reports &amp; Exports (View / PDF / Excel)</h2>
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Filter Records</h3>
+            <p class="card-subtitle">Filters apply to both the tables below and all PDF / Excel downloads</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'portal:admin_export_download' 'all' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">Download All Sections (PDF)</a>
+            <a href="{% url 'portal:admin_export_download' 'all' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">Download All Sections (Excel .xlsx)</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="get" class="styled-form filter-form">
+            {{ form.as_p }}
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Apply Filter</button>
+                <a href="{% url 'portal:admin_exports' %}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
 
-<h3>Filter Records</h3>
-<form method="get">
-    {{ form.as_p }}
-    <button type="submit">Apply Filter</button>
-    <a href="{% url 'portal:admin_exports' %}">Reset</a>
-</form>
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Section 1: Attendance &amp; Shift</h3>
+            <p class="card-subtitle">Optional self-marked employee attendance records (read-only)</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'portal:admin_export_download' 'attendance' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">Download PDF</a>
+            <a href="{% url 'portal:admin_export_download' 'attendance' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">Download Excel</a>
+        </div>
+    </div>
+    <div class="card-body no-pad">
+        {% if attendances %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Date</th>
+                            <th>Shift Code</th>
+                            <th>Shift Name</th>
+                            <th>In Time</th>
+                            <th>Out Time</th>
+                            <th>Status</th>
+                            <th>Marked At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for att in attendances %}
+                            <tr>
+                                <td><strong>{{ att.employee.username }}</strong></td>
+                                <td class="nowrap">{{ att.att_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap"><span class="shift-code">{{ att.shift.shift_code }}</span></td>
+                                <td>{{ att.shift.shift_name }}</td>
+                                <td class="nowrap">{{ att.in_time|time:"H:i" }}</td>
+                                <td class="nowrap">{{ att.out_time|time:"H:i" }}</td>
+                                <td><span class="badge badge-present">{{ att.status }}</span></td>
+                                <td class="nowrap">{{ att.marked_at|date:"Y-m-d H:i" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No attendance records found.</p>
+        {% endif %}
+    </div>
+</div>
 
-<h3>Download All Sections (Combined)</h3>
-<p>
-    <a href="{% url 'portal:admin_export_download' 'all' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}">Download All Sections (PDF)</a> |
-    <a href="{% url 'portal:admin_export_download' 'all' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}">Download All Sections (Excel .xlsx)</a>
-</p>
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Section 2: Compensatory Leave (CR — Requests &amp; Redemptions)</h3>
+            <p class="card-subtitle">Earned CR credits and comp-off redemptions across employees</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'portal:admin_export_download' 'cr' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">Download PDF</a>
+            <a href="{% url 'portal:admin_export_download' 'cr' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">Download Excel</a>
+        </div>
+    </div>
+    <div class="card-body no-pad">
+        <h4 class="section-subhead">CR Requests (Earned)</h4>
+        {% if cr_requests %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Holiday Date</th>
+                            <th>Holiday Month</th>
+                            <th>Shift</th>
+                            <th>Status</th>
+                            <th>Credited Month</th>
+                            <th>Redeemed Month</th>
+                            <th>Admin Remark</th>
+                            <th>Decision Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cr in cr_requests %}
+                            <tr>
+                                <td><strong>{{ cr.employee.username }}</strong></td>
+                                <td class="nowrap">{{ cr.holiday_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap">{{ cr.holiday_month }}</td>
+                                <td class="nowrap">{{ cr.shift.shift_code }} {{ cr.shift.shift_name }}</td>
+                                <td><span class="badge badge-{{ cr.status|lower }}">{{ cr.status }}</span></td>
+                                <td class="nowrap">{{ cr.credited_month|default:"-" }}</td>
+                                <td class="nowrap">{{ cr.redeemed_month_display|default:"-" }}</td>
+                                <td>{{ cr.admin_remark|default:"-" }}</td>
+                                <td class="nowrap">{% if cr.decided_at %}{{ cr.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No CR requests found.</p>
+        {% endif %}
 
-<hr>
+        <h4 class="section-subhead">CR Redemptions</h4>
+        {% if cr_redemptions %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Credited Month Used</th>
+                            <th>Holiday Date Earned</th>
+                            <th>From Date</th>
+                            <th>To Date</th>
+                            <th>Status</th>
+                            <th>Admin Remark</th>
+                            <th>Decision Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cr_redemptions %}
+                            <tr>
+                                <td><strong>{{ item.employee.username }}</strong></td>
+                                <td class="nowrap">{{ item.redeem_month }}</td>
+                                <td class="nowrap">{{ item.cr_request.holiday_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap">{{ item.from_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap">{{ item.to_date|date:"Y-m-d" }}</td>
+                                <td><span class="badge badge-{{ item.status|lower }}">{{ item.status }}</span></td>
+                                <td>{{ item.admin_remark|default:"-" }}</td>
+                                <td class="nowrap">{% if item.decided_at %}{{ item.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No CR redemptions found.</p>
+        {% endif %}
+    </div>
+</div>
 
-<h3>Section 1: Attendance &amp; Shift</h3>
-<p>
-    <a href="{% url 'portal:admin_export_download' 'attendance' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}">Download Attendance &amp; Shift (PDF)</a> |
-    <a href="{% url 'portal:admin_export_download' 'attendance' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}">Download Attendance &amp; Shift (Excel .xlsx)</a>
-</p>
-{% if attendances %}
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Employee</th>
-                <th>Date</th>
-                <th>Shift Code</th>
-                <th>Shift Name</th>
-                <th>In Time</th>
-                <th>Out Time</th>
-                <th>Status</th>
-                <th>Marked At</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for att in attendances %}
-                <tr>
-                    <td>{{ att.employee.username }}</td>
-                    <td>{{ att.att_date|date:"Y-m-d" }}</td>
-                    <td>{{ att.shift.shift_code }}</td>
-                    <td>{{ att.shift.shift_name }}</td>
-                    <td>{{ att.in_time|time:"H:i" }}</td>
-                    <td>{{ att.out_time|time:"H:i" }}</td>
-                    <td>{{ att.status }}</td>
-                    <td>{{ att.marked_at|date:"Y-m-d H:i" }}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No attendance records found.</p>
-{% endif %}
-
-<hr>
-
-<h3>Section 2: Compensatory Leave (CR — Requests &amp; Redemptions)</h3>
-<p>
-    <a href="{% url 'portal:admin_export_download' 'cr' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}">Download CR Section (PDF)</a> |
-    <a href="{% url 'portal:admin_export_download' 'cr' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}">Download CR Section (Excel .xlsx)</a>
-</p>
-
-<h4>CR Requests (Earned)</h4>
-{% if cr_requests %}
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Employee</th>
-                <th>Holiday Date</th>
-                <th>Holiday Month</th>
-                <th>Shift</th>
-                <th>Status</th>
-                <th>Credited Month</th>
-                <th>Redeemed Month</th>
-                <th>Admin Remark</th>
-                <th>Decision Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for cr in cr_requests %}
-                <tr>
-                    <td>{{ cr.employee.username }}</td>
-                    <td>{{ cr.holiday_date|date:"Y-m-d" }}</td>
-                    <td>{{ cr.holiday_month }}</td>
-                    <td>{{ cr.shift.shift_code }} {{ cr.shift.shift_name }}</td>
-                    <td>{{ cr.status }}</td>
-                    <td>{{ cr.credited_month|default:"-" }}</td>
-                    <td>{{ cr.redeemed_month_display|default:"-" }}</td>
-                    <td>{{ cr.admin_remark|default:"-" }}</td>
-                    <td>{% if cr.decided_at %}{{ cr.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No CR requests found.</p>
-{% endif %}
-
-<h4>CR Redemptions</h4>
-{% if cr_redemptions %}
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Employee</th>
-                <th>Credited Month Used</th>
-                <th>Holiday Date Earned</th>
-                <th>From Date</th>
-                <th>To Date</th>
-                <th>Status</th>
-                <th>Admin Remark</th>
-                <th>Decision Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in cr_redemptions %}
-                <tr>
-                    <td>{{ item.employee.username }}</td>
-                    <td>{{ item.redeem_month }}</td>
-                    <td>{{ item.cr_request.holiday_date|date:"Y-m-d" }}</td>
-                    <td>{{ item.from_date|date:"Y-m-d" }}</td>
-                    <td>{{ item.to_date|date:"Y-m-d" }}</td>
-                    <td>{{ item.status }}</td>
-                    <td>{{ item.admin_remark|default:"-" }}</td>
-                    <td>{% if item.decided_at %}{{ item.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No CR redemptions found.</p>
-{% endif %}
-
-<hr>
-
-<h3>Section 3: Leave Requests</h3>
-<p>
-    <a href="{% url 'portal:admin_export_download' 'leave' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}">Download Leave Section (PDF)</a> |
-    <a href="{% url 'portal:admin_export_download' 'leave' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}">Download Leave Section (Excel .xlsx)</a>
-</p>
-{% if leave_requests %}
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Employee</th>
-                <th>Leave Type</th>
-                <th>From Date</th>
-                <th>To Date</th>
-                <th>Days</th>
-                <th>Status</th>
-                <th>Admin Remark</th>
-                <th>Decision Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for leave in leave_requests %}
-                <tr>
-                    <td>{{ leave.employee.username }}</td>
-                    <td>{{ leave.get_leave_type_display }}</td>
-                    <td>{{ leave.from_date|date:"Y-m-d" }}</td>
-                    <td>{{ leave.to_date|date:"Y-m-d" }}</td>
-                    <td>{{ leave.total_days }}</td>
-                    <td>{{ leave.status }}</td>
-                    <td>{{ leave.admin_remark|default:"-" }}</td>
-                    <td>{% if leave.decided_at %}{{ leave.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No leave requests found.</p>
-{% endif %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Section 3: Leave Requests</h3>
+            <p class="card-subtitle">CL, Paid Leave, and Medical Leave applications across employees</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'portal:admin_export_download' 'leave' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">Download PDF</a>
+            <a href="{% url 'portal:admin_export_download' 'leave' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">Download Excel</a>
+        </div>
+    </div>
+    <div class="card-body no-pad">
+        {% if leave_requests %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Leave Type</th>
+                            <th>From Date</th>
+                            <th>To Date</th>
+                            <th>Days</th>
+                            <th>Status</th>
+                            <th>Admin Remark</th>
+                            <th>Decision Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for leave in leave_requests %}
+                            <tr>
+                                <td><strong>{{ leave.employee.username }}</strong></td>
+                                <td>{{ leave.get_leave_type_display }}</td>
+                                <td class="nowrap">{{ leave.from_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap">{{ leave.to_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap">{{ leave.total_days }}</td>
+                                <td><span class="badge badge-{{ leave.status|lower }}">{{ leave.status }}</span></td>
+                                <td>{{ leave.admin_remark|default:"-" }}</td>
+                                <td class="nowrap">{% if leave.decided_at %}{{ leave.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No leave requests found.</p>
+        {% endif %}
+    </div>
+</div>
 {% endblock %}

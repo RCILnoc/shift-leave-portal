@@ -1,80 +1,102 @@
 {% extends "base.html" %}
 
 {% block title %}Attendance{% endblock %}
+{% block page_title %}Optional Self-Marked Attendance{% endblock %}
 
 {% block content %}
-<h2>Optional Self-Marked Attendance</h2>
-<p>Attendance is optional and informational only. You may mark Present for today or up to 4 days back.</p>
+<div class="info-banner">
+    Attendance is optional and informational only (no admin approval or late/absent penalties). You may mark <strong>Present</strong> for today or up to <strong>4 days back</strong> (5 calendar dates total). Shift in/out times are copied automatically.
+</div>
 
-<h3>Predefined Shifts</h3>
-<table border="1">
-    <thead>
-        <tr>
-            <th>Code</th>
-            <th>Name</th>
-            <th>In Time</th>
-            <th>Out Time</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for shift in shifts %}
-            <tr>
-                <td>{{ shift.shift_code }}</td>
-                <td>{{ shift.shift_name }}</td>
-                <td>{{ shift.in_time|time:"H:i" }}</td>
-                <td>{{ shift.out_time|time:"H:i" }}</td>
-            </tr>
-        {% endfor %}
-    </tbody>
-</table>
-
-<h3>Mark Present</h3>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Mark Present</button>
-</form>
-
-<h3>My Attendance History</h3>
-{% if attendance_rows %}
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Shift</th>
-                <th>In Time</th>
-                <th>Out Time</th>
-                <th>Status</th>
-                <th>Marked At</th>
-                <th>Holiday / CR Eligibility</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for row in attendance_rows %}
-                <tr>
-                    <td>{{ row.attendance.att_date|date:"Y-m-d" }}</td>
-                    <td>{{ row.attendance.shift.shift_code }} {{ row.attendance.shift.shift_name }}</td>
-                    <td>{{ row.attendance.in_time|time:"H:i" }}</td>
-                    <td>{{ row.attendance.out_time|time:"H:i" }}</td>
-                    <td>{{ row.attendance.status }}</td>
-                    <td>{{ row.attendance.marked_at|date:"Y-m-d H:i" }}</td>
-                    <td>
-                        {% if row.holiday_name %}
-                            Holiday: {{ row.holiday_name }}
-                            {% if row.is_cr_eligible %}
-                                — <a href="{% url 'portal:employee_cr' %}">Eligible for CR (Apply)</a>
-                            {% elif row.has_cr_request %}
-                                — CR Applied
-                            {% endif %}
-                        {% else %}
-                            -
-                        {% endif %}
-                    </td>
-                </tr>
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Predefined 8-Hour Shifts</h3>
+            <p class="card-subtitle">Select one of the 4 predefined shifts below when marking Present</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="shift-grid">
+            {% for shift in shifts %}
+                <div class="shift-card">
+                    <div class="shift-card-top">
+                        <span class="shift-code">{{ shift.shift_code }}</span>
+                        <span class="shift-name">{{ shift.shift_name }}</span>
+                    </div>
+                    <div class="shift-time">{{ shift.in_time|time:"H:i" }} &ndash; {{ shift.out_time|time:"H:i" }}</div>
+                </div>
             {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No attendance records yet.</p>
-{% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Mark Present</h3>
+            <p class="card-subtitle">One attendance record per date; future dates are blocked</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="post" class="styled-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary">Mark Present</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>My Attendance History</h3>
+            <p class="card-subtitle">Holiday attendance is automatically flagged for CR eligibility</p>
+        </div>
+    </div>
+    <div class="card-body no-pad">
+        {% if attendance_rows %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Shift</th>
+                            <th>In Time</th>
+                            <th>Out Time</th>
+                            <th>Status</th>
+                            <th>Marked At</th>
+                            <th>Holiday / CR Eligibility</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in attendance_rows %}
+                            <tr>
+                                <td class="nowrap"><strong>{{ row.attendance.att_date|date:"Y-m-d" }}</strong></td>
+                                <td class="nowrap">{{ row.attendance.shift.shift_code }} {{ row.attendance.shift.shift_name }}</td>
+                                <td class="nowrap">{{ row.attendance.in_time|time:"H:i" }}</td>
+                                <td class="nowrap">{{ row.attendance.out_time|time:"H:i" }}</td>
+                                <td><span class="badge badge-present">{{ row.attendance.status }}</span></td>
+                                <td class="nowrap">{{ row.attendance.marked_at|date:"Y-m-d H:i" }}</td>
+                                <td>
+                                    {% if row.holiday_name %}
+                                        <span>Holiday: {{ row.holiday_name }}</span>
+                                        {% if row.is_cr_eligible %}
+                                            <a href="{% url 'portal:employee_cr' %}" class="badge badge-info">Eligible for CR (Apply)</a>
+                                        {% elif row.has_cr_request %}
+                                            <span class="badge badge-approved">CR Applied</span>
+                                        {% endif %}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No attendance records yet.</p>
+        {% endif %}
+    </div>
+</div>
 {% endblock %}

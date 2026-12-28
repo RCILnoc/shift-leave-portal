@@ -1,78 +1,99 @@
 {% extends "base.html" %}
 
-{% block title %}Admin - CR Redemptions{% endblock %}
+{% block title %}Admin — CR Redemptions{% endblock %}
+{% block page_title %}CR Redemption Requests{% endblock %}
 
 {% block content %}
-<h2>CR Redemption Requests</h2>
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Pending CR Redemptions</h3>
+            <p class="card-subtitle">Review which credited month's CR each employee is redeeming</p>
+        </div>
+    </div>
+    <div class="card-body no-pad">
+        {% if pending_redemptions %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Credited Month Being Redeemed</th>
+                            <th>Holiday Date Earned</th>
+                            <th>From Date</th>
+                            <th>To Date</th>
+                            <th>Decision</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in pending_redemptions %}
+                            <tr>
+                                <td><strong>{{ item.employee.username }}</strong></td>
+                                <td class="nowrap"><span class="badge badge-credited">{{ item.redeem_month }}</span></td>
+                                <td class="nowrap">{{ item.cr_request.holiday_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap">{{ item.from_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap">{{ item.to_date|date:"Y-m-d" }}</td>
+                                <td>
+                                    <form method="post" action="{% url 'portal:admin_cr_redemption_decide' item.pk %}" class="inline-decision-form">
+                                        {% csrf_token %}
+                                        <input type="text" name="admin_remark" class="inline-input" placeholder="Admin remark">
+                                        <button type="submit" name="action" value="approve" class="btn btn-success btn-sm">Approve</button>
+                                        <button type="submit" name="action" value="reject" class="btn btn-danger btn-sm">Reject</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No pending CR redemption requests.</p>
+        {% endif %}
+    </div>
+</div>
 
-<h3>Pending CR Redemptions</h3>
-{% if pending_redemptions %}
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Employee</th>
-                <th>Credited Month Being Redeemed</th>
-                <th>Holiday Date Earned</th>
-                <th>From Date</th>
-                <th>To Date</th>
-                <th>Decision</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in pending_redemptions %}
-                <tr>
-                    <td>{{ item.employee.username }}</td>
-                    <td>{{ item.redeem_month }}</td>
-                    <td>{{ item.cr_request.holiday_date|date:"Y-m-d" }}</td>
-                    <td>{{ item.from_date|date:"Y-m-d" }}</td>
-                    <td>{{ item.to_date|date:"Y-m-d" }}</td>
-                    <td>
-                        <form method="post" action="{% url 'portal:admin_cr_redemption_decide' item.pk %}">
-                            {% csrf_token %}
-                            <input type="text" name="admin_remark" placeholder="Admin remark">
-                            <button type="submit" name="action" value="approve">Approve</button>
-                            <button type="submit" name="action" value="reject">Reject</button>
-                        </form>
-                    </td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No pending CR redemption requests.</p>
-{% endif %}
-
-<h3>All CR Redemptions</h3>
-{% if all_redemptions %}
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Employee</th>
-                <th>Credited Month Used</th>
-                <th>Holiday Date Earned</th>
-                <th>From Date</th>
-                <th>To Date</th>
-                <th>Status</th>
-                <th>Admin Remark</th>
-                <th>Decision Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in all_redemptions %}
-                <tr>
-                    <td>{{ item.employee.username }}</td>
-                    <td>{{ item.redeem_month }}</td>
-                    <td>{{ item.cr_request.holiday_date|date:"Y-m-d" }}</td>
-                    <td>{{ item.from_date|date:"Y-m-d" }}</td>
-                    <td>{{ item.to_date|date:"Y-m-d" }}</td>
-                    <td>{{ item.status }}</td>
-                    <td>{{ item.admin_remark|default:"-" }}</td>
-                    <td>{% if item.decided_at %}{{ item.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No CR redemption requests found.</p>
-{% endif %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>All CR Redemptions</h3>
+            <p class="card-subtitle">Complete redemption history across all employees</p>
+        </div>
+    </div>
+    <div class="card-body no-pad">
+        {% if all_redemptions %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Credited Month Used</th>
+                            <th>Holiday Date Earned</th>
+                            <th>From Date</th>
+                            <th>To Date</th>
+                            <th>Status</th>
+                            <th>Admin Remark</th>
+                            <th>Decision Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in all_redemptions %}
+                            <tr>
+                                <td><strong>{{ item.employee.username }}</strong></td>
+                                <td class="nowrap">{{ item.redeem_month }}</td>
+                                <td class="nowrap">{{ item.cr_request.holiday_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap">{{ item.from_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap">{{ item.to_date|date:"Y-m-d" }}</td>
+                                <td><span class="badge badge-{{ item.status|lower }}">{{ item.status }}</span></td>
+                                <td>{{ item.admin_remark|default:"-" }}</td>
+                                <td class="nowrap">{% if item.decided_at %}{{ item.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No CR redemption requests found.</p>
+        {% endif %}
+    </div>
+</div>
 {% endblock %}

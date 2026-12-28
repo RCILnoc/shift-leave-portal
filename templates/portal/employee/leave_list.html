@@ -1,46 +1,65 @@
 {% extends "base.html" %}
 
 {% block title %}Leave Requests{% endblock %}
+{% block page_title %}Leave Requests{% endblock %}
 
 {% block content %}
-<h2>Leave Requests</h2>
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Apply for Leave</h3>
+            <p class="card-subtitle">Same From/To date = 1-day leave; later To Date = multi-day leave</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="post" class="styled-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary">Apply for Leave</button>
+        </form>
+    </div>
+</div>
 
-<h3>Apply for Leave</h3>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Apply for Leave</button>
-</form>
-
-<h3>My Leave Requests</h3>
-{% if leave_requests %}
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Leave Type</th>
-                <th>From Date</th>
-                <th>To Date</th>
-                <th>Days</th>
-                <th>Status</th>
-                <th>Admin Remark</th>
-                <th>Decision Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for leave in leave_requests %}
-                <tr>
-                    <td>{{ leave.get_leave_type_display }}</td>
-                    <td>{{ leave.from_date|date:"Y-m-d" }}</td>
-                    <td>{{ leave.to_date|date:"Y-m-d" }}</td>
-                    <td>{{ leave.total_days }}</td>
-                    <td>{{ leave.status }}</td>
-                    <td>{{ leave.admin_remark|default:"-" }}</td>
-                    <td>{% if leave.decided_at %}{{ leave.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No leave requests yet.</p>
-{% endif %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>My Leave Requests</h3>
+            <p class="card-subtitle">Status of your CL, Paid Leave, and Medical Leave applications</p>
+        </div>
+    </div>
+    <div class="card-body no-pad">
+        {% if leave_requests %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Leave Type</th>
+                            <th>From Date</th>
+                            <th>To Date</th>
+                            <th>Days</th>
+                            <th>Status</th>
+                            <th>Admin Remark</th>
+                            <th>Decision Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for leave in leave_requests %}
+                            <tr>
+                                <td><strong>{{ leave.get_leave_type_display }}</strong></td>
+                                <td class="nowrap">{{ leave.from_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap">{{ leave.to_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap">{{ leave.total_days }}</td>
+                                <td><span class="badge badge-{{ leave.status|lower }}">{{ leave.status }}</span></td>
+                                <td>{{ leave.admin_remark|default:"-" }}</td>
+                                <td class="nowrap">{% if leave.decided_at %}{{ leave.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No leave requests yet.</p>
+        {% endif %}
+    </div>
+</div>
 {% endblock %}

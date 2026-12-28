@@ -1,45 +1,67 @@
 {% extends "base.html" %}
 
 {% block title %}Holiday Calendar{% endblock %}
+{% block page_title %}Company Holiday Calendar{% endblock %}
 
 {% block content %}
-<h2>Holiday Calendar</h2>
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Uploaded Holiday Calendar PDFs</h3>
+            <p class="card-subtitle">Download the official 1-year company holiday calendar PDF</p>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if holiday_files %}
+            <ul class="file-list">
+                {% for hf in holiday_files %}
+                    <li class="file-item">
+                        <div class="file-meta">
+                            <strong>{{ hf.file_name }}</strong>
+                            <span>Uploaded {{ hf.uploaded_at|date:"Y-m-d H:i" }} by {{ hf.uploaded_by.username }}</span>
+                        </div>
+                        <a href="{% url 'portal:holiday_file_download' hf.pk %}" class="btn btn-pdf btn-sm">Download PDF</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty-state">No holiday calendar PDF uploaded yet.</p>
+        {% endif %}
+    </div>
+</div>
 
-<h3>Uploaded Holiday Calendar PDFs</h3>
-{% if holiday_files %}
-    <ul>
-        {% for hf in holiday_files %}
-            <li>
-                {{ hf.file_name }} (uploaded {{ hf.uploaded_at|date:"Y-m-d H:i" }}) —
-                <a href="{% url 'portal:holiday_file_download' hf.pk %}">Download PDF</a>
-            </li>
-        {% endfor %}
-    </ul>
-{% else %}
-    <p>No holiday calendar PDF uploaded yet.</p>
-{% endif %}
-
-<h3>Declared Holidays</h3>
-{% if holidays %}
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Holiday Date</th>
-                <th>Holiday Name</th>
-                <th>Source Calendar</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for holiday in holidays %}
-                <tr>
-                    <td>{{ holiday.holiday_date|date:"Y-m-d" }}</td>
-                    <td>{{ holiday.holiday_name }}</td>
-                    <td>{{ holiday.source_file.file_name }}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No holiday dates confirmed yet.</p>
-{% endif %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Declared Holidays</h3>
+            <p class="card-subtitle">Marking Present on any declared holiday makes you eligible to apply for Compensatory Leave (CR)</p>
+        </div>
+    </div>
+    <div class="card-body no-pad">
+        {% if holidays %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Holiday Date</th>
+                            <th>Holiday Name</th>
+                            <th>Source Calendar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for holiday in holidays %}
+                            <tr>
+                                <td class="nowrap"><strong>{{ holiday.holiday_date|date:"Y-m-d" }}</strong></td>
+                                <td>{{ holiday.holiday_name }}</td>
+                                <td>{{ holiday.source_file.file_name }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No holiday dates confirmed yet.</p>
+        {% endif %}
+    </div>
+</div>
 {% endblock %}

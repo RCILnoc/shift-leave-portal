@@ -1,50 +1,69 @@
 {% extends "base.html" %}
 
 {% block title %}Redeem CR{% endblock %}
+{% block page_title %}Redeem Credited CR{% endblock %}
 
 {% block content %}
-<h2>Redeem Credited CR</h2>
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Submit CR Redemption</h3>
+            <p class="card-subtitle">Select which credited month's CR is being redeemed (1 CR = 1 day)</p>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if available_crs %}
+            <form method="post" class="styled-form">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">Submit Redemption Request</button>
+            </form>
+        {% else %}
+            <p class="empty-state">No available credited CRs to redeem.</p>
+        {% endif %}
+    </div>
+</div>
 
-<h3>Submit CR Redemption</h3>
-{% if available_crs %}
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Submit Redemption Request</button>
-    </form>
-{% else %}
-    <p>No available credited CRs to redeem.</p>
-{% endif %}
-
-<h3>My CR Redemption Requests</h3>
-{% if redemptions %}
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Credited Month Used</th>
-                <th>Holiday Date Earned</th>
-                <th>From Date</th>
-                <th>To Date</th>
-                <th>Status</th>
-                <th>Admin Remark</th>
-                <th>Decision Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in redemptions %}
-                <tr>
-                    <td>{{ item.redeem_month }}</td>
-                    <td>{{ item.cr_request.holiday_date|date:"Y-m-d" }}</td>
-                    <td>{{ item.from_date|date:"Y-m-d" }}</td>
-                    <td>{{ item.to_date|date:"Y-m-d" }}</td>
-                    <td>{{ item.status }}</td>
-                    <td>{{ item.admin_remark|default:"-" }}</td>
-                    <td>{% if item.decided_at %}{{ item.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No CR redemption requests yet.</p>
-{% endif %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>My CR Redemption Requests</h3>
+            <p class="card-subtitle">Track approval status and admin remarks</p>
+        </div>
+    </div>
+    <div class="card-body no-pad">
+        {% if redemptions %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Credited Month Used</th>
+                            <th>Holiday Date Earned</th>
+                            <th>From Date</th>
+                            <th>To Date</th>
+                            <th>Status</th>
+                            <th>Admin Remark</th>
+                            <th>Decision Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in redemptions %}
+                            <tr>
+                                <td class="nowrap"><strong>{{ item.redeem_month }}</strong></td>
+                                <td class="nowrap">{{ item.cr_request.holiday_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap">{{ item.from_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap">{{ item.to_date|date:"Y-m-d" }}</td>
+                                <td><span class="badge badge-{{ item.status|lower }}">{{ item.status }}</span></td>
+                                <td>{{ item.admin_remark|default:"-" }}</td>
+                                <td class="nowrap">{% if item.decided_at %}{{ item.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No CR redemption requests yet.</p>
+        {% endif %}
+    </div>
+</div>
 {% endblock %}

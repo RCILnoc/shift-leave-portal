@@ -245,7 +245,7 @@ def generate_export_pdf(section: str, data: dict, filter_summary: str = "") -> b
 
     story = [
         Paragraph(
-            escape(f"Shift, Leave & Attendance Portal — Report ({section.upper()})"),
+            escape(f"IPMPL NOC AMS — Report ({section.upper()})"),
             styles["Title"],
         ),
         Paragraph(
