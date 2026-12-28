@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}Shift, Leave &amp; Attendance Portal{% endblock %}</title>
+</head>
+<body>
+    <header>
+        <h1>Shift, Leave &amp; Attendance Portal</h1>
+        {% if user.is_authenticated %}
+            <p>Signed in as: <strong>{{ user.username }}</strong> ({{ user.get_role_display }})</p>
+            <nav>
+                {% if user.is_admin_role %}
+                    <a href="{% url 'portal:admin_home' %}">Admin Home</a> |
+                    <a href="{% url 'portal:admin_cr_manage' %}">CR Requests</a> |
+                    <a href="{% url 'portal:admin_cr_redemption_manage' %}">CR Redemptions</a> |
+                    <a href="{% url 'portal:admin_leave_manage' %}">Leave Requests</a> |
+                    <a href="{% url 'portal:admin_holidays_manage' %}">Manage Holidays</a> |
+                    <a href="{% url 'portal:holidays_list' %}">Holiday Calendar</a>
+                {% elif user.is_employee_role %}
+                    <a href="{% url 'portal:employee_home' %}">Employee Home</a> |
+                    <a href="{% url 'portal:employee_attendance' %}">Attendance</a> |
+                    <a href="{% url 'portal:employee_cr' %}">My CRs</a> |
+                    <a href="{% url 'portal:employee_cr_redeem' %}">Redeem CR</a> |
+                    <a href="{% url 'portal:employee_leave' %}">Leave Requests</a> |
+                    <a href="{% url 'portal:holidays_list' %}">Holiday Calendar</a>
+                {% endif %}
+            </nav>
+            <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit">Logout</button>
+            </form>
+        {% endif %}
+        <hr>
+    </header>
+
+    {% if messages %}
+        <ul>
+            {% for message in messages %}
+                <li>[{{ message.tags }}] {{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
