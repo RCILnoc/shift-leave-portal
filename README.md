@@ -94,6 +94,19 @@ python manage.py runserver
 
 ---
 
+## Local Preview Without Oracle (SQLite)
+To inspect and test the portal locally before connecting Oracle Autonomous Database, use `config.settings_local` (writes to a local, gitignored `db.sqlite3` while keeping `config/settings.py` strictly Oracle-only):
+
+```powershell
+.\.venv\Scripts\python.exe manage.py migrate --settings=config.settings_local
+.\.venv\Scripts\python.exe manage.py createsuperuser --settings=config.settings_local
+.\.venv\Scripts\python.exe manage.py runserver --settings=config.settings_local
+```
+
+When ready to connect Oracle Autonomous Database Free Tier, fill in `.env` and run `manage.py migrate` / `manage.py runserver` **without** `--settings=config.settings_local`.
+
+---
+
 ## Running Automated Tests Locally (No Live Oracle Credentials Required)
 A dedicated `config/settings_test.py` (in-memory SQLite) is provided strictly for running the automated test suite locally:
 ```powershell
