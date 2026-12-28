@@ -36,7 +36,6 @@ class UIAndBrandingTests(TestCase):
         self.assertContains(resp, "NOC LIVE")
         self.assertContains(resp, "network-backdrop")
         self.assertContains(resp, 'id="network-anim"')
-        self.assertContains(resp, "signal-waves")
         self.assertContains(resp, "login.js")
         self.assertContains(resp, 'id="toggle-password"')
         self.assertContains(

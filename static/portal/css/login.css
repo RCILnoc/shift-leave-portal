@@ -22,25 +22,25 @@ body.login-page {
     position: relative;
 }
 
-/* High-resolution symmetrical MPLS fiber-optic network wallpaper with calm drift */
+/* Macro optical-fiber wallpaper (Option 4) with gentle optical drift */
 .network-backdrop {
     position: fixed;
     inset: -3.5%;
-    background: url("../img/login-network-bg.jpg") center center / cover no-repeat;
+    background: url("../img/login-network-bg.jpg?v=7") center center / cover no-repeat;
     z-index: 0;
     pointer-events: none;
     will-change: transform;
-    animation: networkDrift 24s ease-in-out infinite alternate;
+    animation: networkDrift 20s ease-in-out infinite alternate;
 }
 
-/* Symmetrical left/right optical cyan-blue breathing ambient glow */
+/* Sapphire-cyan and warm-gold optical ambient glow matching Option 4 */
 .network-glow {
     position: fixed;
     inset: 0;
     background:
-        radial-gradient(circle at 18% 50%, rgba(56, 189, 248, 0.22) 0%, transparent 46%),
-        radial-gradient(circle at 82% 50%, rgba(56, 189, 248, 0.22) 0%, transparent 46%),
-        radial-gradient(circle at 50% 15%, rgba(37, 99, 235, 0.14) 0%, transparent 45%);
+        radial-gradient(circle at 24% 68%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 76% 32%, rgba(251, 191, 36, 0.16) 0%, transparent 44%),
+        radial-gradient(circle at 55% 50%, rgba(37, 99, 235, 0.14) 0%, transparent 50%);
     z-index: 0;
     pointer-events: none;
     animation: glowPulse 7s ease-in-out infinite alternate;
@@ -52,15 +52,15 @@ body.login-page {
     inset: 0;
     background: linear-gradient(
         180deg,
-        rgba(6, 18, 34, 0.26) 0%,
-        rgba(6, 18, 34, 0.34) 55%,
-        rgba(4, 14, 28, 0.48) 100%
+        rgba(5, 14, 28, 0.24) 0%,
+        rgba(5, 14, 28, 0.30) 55%,
+        rgba(4, 12, 24, 0.44) 100%
     );
     z-index: 0;
     pointer-events: none;
 }
 
-/* Calm optical fiber light streams & soft bokeh canvas */
+/* Diagonal fiber pulses, depth-of-field bokeh & specular glints canvas */
 #network-anim {
     position: fixed;
     inset: 0;
@@ -69,50 +69,6 @@ body.login-page {
     z-index: 1;
     pointer-events: none;
     display: block;
-}
-
-/* Smooth layered animated cyan/blue telecom signal wave ribbons at bottom */
-.signal-waves {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 92px;
-    z-index: 1;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-.signal-waves .wave {
-    position: absolute;
-    left: -10%;
-    bottom: 0;
-    width: 120%;
-    height: 100%;
-}
-
-.wave-layer-1 path {
-    fill: rgba(56, 189, 248, 0.14);
-}
-
-.wave-layer-2 path {
-    fill: rgba(96, 165, 250, 0.12);
-}
-
-.wave-layer-3 path {
-    fill: rgba(14, 165, 233, 0.16);
-}
-
-.wave-layer-1 {
-    animation: waveRoll 11s ease-in-out infinite alternate;
-}
-
-.wave-layer-2 {
-    animation: waveRollReverse 8.5s ease-in-out infinite alternate;
-}
-
-.wave-layer-3 {
-    animation: waveRoll 14s ease-in-out infinite alternate;
 }
 
 /* Sleek floating top-right NOC LIVE status bar */
@@ -174,6 +130,18 @@ body.login-page {
         0 28px 72px rgba(2, 10, 26, 0.58),
         0 0 0 1px rgba(125, 211, 252, 0.28);
     animation: cardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.login-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 90%;
+    height: 2.5px;
+    background: linear-gradient(90deg, transparent 0%, #38bdf8 45%, #fbbf24 70%, transparent 100%);
+    z-index: 3;
+    animation: cardFiberBeam 5.2s ease-in-out infinite;
 }
 
 .login-header {
@@ -516,12 +484,19 @@ body.login-page {
     }
 }
 
+@keyframes cardFiberBeam {
+    0% {
+        left: -100%;
+    }
+    55%, 100% {
+        left: 120%;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .network-backdrop,
     .network-glow,
-    .wave-layer-1,
-    .wave-layer-2,
-    .wave-layer-3,
+    .login-card::before,
     .brand-badge,
     .login-card,
     .field-stagger-1,

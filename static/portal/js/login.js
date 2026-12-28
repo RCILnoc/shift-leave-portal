@@ -1,4 +1,4 @@
-/* MPLS NOC AMS — Calm Symmetrical Optical Fiber Streams, Live Clock & Password Toggle */
+/* MPLS NOC AMS — Macro Optical Fiber Pulses, Blue/Gold Bokeh, Live Clock & Password Toggle */
 (function () {
     "use strict";
 
@@ -37,7 +37,7 @@
         window.setInterval(tick, 1000);
     }
 
-    function initNetworkStreams() {
+    function initOpticalFiberCanvas() {
         var canvas = document.getElementById("network-anim");
         if (!canvas) return;
         var ctx = canvas.getContext("2d");
@@ -52,21 +52,26 @@
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var pulses = [];
         var bokeh = [];
+        var glints = [];
         var t = 0;
 
-        // 4 calm horizontal/curved optical fiber lanes spanning across the screen
-        var LANES = [
-            { yFrac: 0.22, amp: 24, freq: 1.5, phase: 0.0 },
-            { yFrac: 0.40, amp: 18, freq: 2.0, phase: 1.2 },
-            { yFrac: 0.62, amp: 20, freq: 1.8, phase: 2.4 },
-            { yFrac: 0.78, amp: 26, freq: 1.4, phase: 3.6 },
+        // 5 diagonal S-curved optical fiber paths sweeping bottom-left -> top-right
+        // matching the exact sweeping bundle angle of Option 4's macro fiber photograph
+        var STRANDS = [
+            { yStart: 1.06, yEnd: 0.04, curve: -0.14, phase: 0.0, gold: false },
+            { yStart: 0.96, yEnd: -0.02, curve: -0.10, phase: 0.9, gold: false },
+            { yStart: 0.88, yEnd: 0.10, curve: -0.06, phase: 1.8, gold: true },
+            { yStart: 0.99, yEnd: 0.22, curve: -0.12, phase: 2.6, gold: true },
+            { yStart: 1.12, yEnd: 0.34, curve: -0.08, phase: 3.5, gold: false },
         ];
 
-        function laneY(lane, xNorm) {
-            return (
-                height * lane.yFrac +
-                Math.sin(xNorm * Math.PI * lane.freq + lane.phase + t * 0.35) * lane.amp
-            );
+        function strandPoint(strand, u) {
+            var x = u * width;
+            var baseY = (strand.yStart + (strand.yEnd - strand.yStart) * u) * height;
+            var sBend =
+                Math.sin(u * Math.PI * 2 + strand.phase * 0.25) * (height * strand.curve * 0.45) +
+                Math.sin(u * Math.PI + t * 0.4 + strand.phase) * 10;
+            return { x: x, y: baseY + sBend };
         }
 
         function resize() {
@@ -83,38 +88,48 @@
         function seedElements() {
             pulses = [];
             bokeh = [];
+            glints = [];
 
-            // 7 symmetrical pairs (14 calm optical pulses gliding smoothly left->right and right->left)
-            for (var i = 0; i < 7; i++) {
-                var laneIdx = i % LANES.length;
-                var speed = 0.0018 + (i % 3) * 0.00045;
-                var startX = (i * 0.17) % 1;
+            // 16 smooth optical pulses traveling along the diagonal glass fibers
+            for (var i = 0; i < 16; i++) {
+                var strandIdx = i % STRANDS.length;
+                var isGold = STRANDS[strandIdx].gold && i % 2 === 0;
                 pulses.push({
-                    lane: laneIdx,
-                    xNorm: startX,
-                    dir: 1,
-                    speed: speed,
-                    length: 0.055,
-                });
-                pulses.push({
-                    lane: laneIdx,
-                    xNorm: 1 - startX,
-                    dir: -1,
-                    speed: speed,
-                    length: 0.055,
+                    strand: strandIdx,
+                    u: (i * 0.13) % 1,
+                    dir: i % 3 === 0 ? -1 : 1,
+                    speed: 0.0022 + (i % 4) * 0.00055,
+                    len: 0.065 + (i % 3) * 0.015,
+                    color: isGold ? "251, 191, 36" : "56, 189, 248",
+                    core: isGold ? "#fef3c7" : "#e0f2fe",
                 });
             }
 
-            // Gentle symmetric floating cyan/ice-blue optical bokeh motes
-            for (var b = 0; b < 12; b++) {
-                var bx = (0.04 + Math.random() * 0.34) * width;
-                var by = Math.random() * height;
-                var r = 1.6 + Math.random() * 2.6;
-                var vy = -0.14 - Math.random() * 0.18;
-                var alpha = 0.18 + Math.random() * 0.24;
-                var phase = Math.random() * Math.PI * 2;
-                bokeh.push({ x: bx, y: by, r: r, vy: vy, alpha: alpha, phase: phase });
-                bokeh.push({ x: width - bx, y: by, r: r, vy: vy, alpha: alpha, phase: phase });
+            // 26 soft depth-of-field bokeh orbs (blue, cyan, and warm gold)
+            var bokehColors = ["56, 189, 248", "96, 165, 250", "251, 191, 36"];
+            for (var b = 0; b < 26; b++) {
+                bokeh.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: 5 + Math.random() * 15,
+                    vx: 0.08 + Math.random() * 0.14,
+                    vy: -0.08 - Math.random() * 0.14,
+                    alpha: 0.07 + Math.random() * 0.13,
+                    phase: Math.random() * Math.PI * 2,
+                    color: bokehColors[b % bokehColors.length],
+                });
+            }
+
+            // 18 crisp specular fiber sparkle glints along the diagonal bundle
+            for (var g = 0; g < 18; g++) {
+                var sIdx = g % STRANDS.length;
+                glints.push({
+                    strand: sIdx,
+                    u: 0.08 + Math.random() * 0.84,
+                    size: 2.2 + Math.random() * 3.0,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.025 + Math.random() * 0.03,
+                });
             }
         }
 
@@ -122,73 +137,96 @@
             t += 0.016;
             ctx.clearRect(0, 0, width, height);
 
-            // 1. Draw delicate translucent curved optical fiber streams
-            for (var l = 0; l < LANES.length; l++) {
-                var lane = LANES[l];
-                ctx.strokeStyle = "rgba(125, 211, 252, 0.13)";
-                ctx.lineWidth = 1.1;
+            // 1. Soft out-of-focus blue & warm-gold depth-of-field bokeh orbs
+            for (var bIdx = 0; bIdx < bokeh.length; bIdx++) {
+                var bk = bokeh[bIdx];
+                bk.x += bk.vx;
+                bk.y += bk.vy;
+                if (bk.x > width + bk.r * 2) bk.x = -bk.r * 2;
+                if (bk.y < -bk.r * 2) bk.y = height + bk.r * 2;
+
+                var bAlpha = bk.alpha * (0.65 + 0.35 * Math.sin(t * 1.2 + bk.phase));
+                var bGrad = ctx.createRadialGradient(bk.x, bk.y, 0, bk.x, bk.y, bk.r);
+                bGrad.addColorStop(0, "rgba(" + bk.color + ", " + bAlpha.toFixed(3) + ")");
+                bGrad.addColorStop(0.65, "rgba(" + bk.color + ", " + (bAlpha * 0.35).toFixed(3) + ")");
+                bGrad.addColorStop(1, "rgba(" + bk.color + ", 0)");
+                ctx.fillStyle = bGrad;
                 ctx.beginPath();
-                var steps = 48;
-                for (var s = 0; s <= steps; s++) {
-                    var xn = s / steps;
-                    var px = xn * width;
-                    var py = laneY(lane, xn);
-                    if (s === 0) ctx.moveTo(px, py);
-                    else ctx.lineTo(px, py);
+                ctx.arc(bk.x, bk.y, bk.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 2. Faint translucent diagonal optical guide filaments
+            for (var s = 0; s < STRANDS.length; s++) {
+                var st = STRANDS[s];
+                ctx.strokeStyle = st.gold
+                    ? "rgba(251, 191, 36, 0.08)"
+                    : "rgba(125, 211, 252, 0.10)";
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                for (var step = 0; step <= 40; step++) {
+                    var pt = strandPoint(st, step / 40);
+                    if (step === 0) ctx.moveTo(pt.x, pt.y);
+                    else ctx.lineTo(pt.x, pt.y);
                 }
                 ctx.stroke();
             }
 
-            // 2. Draw smooth luminous optical light pulses gliding along the fiber curves
+            // 3. Smooth luminous optical light pulses gliding along the diagonal strands
             for (var pIdx = 0; pIdx < pulses.length; pIdx++) {
                 var p = pulses[pIdx];
-                p.xNorm += p.speed * p.dir;
-                if (p.xNorm > 1.08) p.xNorm = -0.08;
-                if (p.xNorm < -0.08) p.xNorm = 1.08;
+                p.u += p.speed * p.dir;
+                if (p.u > 1.12) p.u = -0.12;
+                if (p.u < -0.12) p.u = 1.12;
 
-                var pLane = LANES[p.lane];
-                var headX = p.xNorm * width;
-                var headY = laneY(pLane, p.xNorm);
-                var tailNorm = p.xNorm - p.length * p.dir;
-                var tailX = tailNorm * width;
-                var tailY = laneY(pLane, tailNorm);
+                var pStrand = STRANDS[p.strand];
+                var head = strandPoint(pStrand, p.u);
+                var tailU = p.u - p.len * p.dir;
+                var tail = strandPoint(pStrand, tailU);
+                var mid = strandPoint(pStrand, (p.u + tailU) * 0.5);
 
-                var grad = ctx.createLinearGradient(tailX, tailY, headX, headY);
-                grad.addColorStop(0, "rgba(56, 189, 248, 0)");
-                grad.addColorStop(0.7, "rgba(56, 189, 248, 0.55)");
-                grad.addColorStop(1, "rgba(224, 242, 254, 0.95)");
+                var pGrad = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+                pGrad.addColorStop(0, "rgba(" + p.color + ", 0)");
+                pGrad.addColorStop(0.7, "rgba(" + p.color + ", 0.65)");
+                pGrad.addColorStop(1, "rgba(255, 255, 255, 0.95)");
 
-                ctx.strokeStyle = grad;
-                ctx.lineWidth = 2.4;
+                ctx.strokeStyle = pGrad;
+                ctx.lineWidth = 2.6;
                 ctx.lineCap = "round";
                 ctx.beginPath();
-                ctx.moveTo(tailX, tailY);
-                var midNorm = (tailNorm + p.xNorm) * 0.5;
-                ctx.quadraticCurveTo(midNorm * width, laneY(pLane, midNorm), headX, headY);
+                ctx.moveTo(tail.x, tail.y);
+                ctx.quadraticCurveTo(mid.x, mid.y, head.x, head.y);
                 ctx.stroke();
 
-                // Soft optical head glow
-                ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
+                // Optical bloom + bright pinpoint core
+                ctx.fillStyle = "rgba(" + p.color + ", 0.30)";
                 ctx.beginPath();
-                ctx.arc(headX, headY, 5.2, 0, Math.PI * 2);
+                ctx.arc(head.x, head.y, 6, 0, Math.PI * 2);
                 ctx.fill();
 
-                ctx.fillStyle = "#e0f2fe";
+                ctx.fillStyle = p.core;
                 ctx.beginPath();
-                ctx.arc(headX, headY, 2.0, 0, Math.PI * 2);
+                ctx.arc(head.x, head.y, 2.2, 0, Math.PI * 2);
                 ctx.fill();
             }
 
-            // 3. Draw gentle symmetric floating cyan bokeh particles
-            for (var bIdx = 0; bIdx < bokeh.length; bIdx++) {
-                var bk = bokeh[bIdx];
-                bk.y += bk.vy;
-                if (bk.y < -10) bk.y = height + 10;
-                var a = bk.alpha * (0.65 + 0.35 * Math.sin(t * 1.4 + bk.phase));
-                ctx.fillStyle = "rgba(125, 211, 252, " + a.toFixed(3) + ")";
+            // 4. Subtle twinkling fiber specular glints
+            for (var gIdx = 0; gIdx < glints.length; gIdx++) {
+                var gl = glints[gIdx];
+                gl.phase += gl.speed;
+                var shine = Math.pow(Math.max(0, Math.sin(gl.phase)), 3);
+                if (shine < 0.08) continue;
+
+                var gPt = strandPoint(STRANDS[gl.strand], gl.u);
+                var arm = gl.size * (1 + shine * 1.6);
+                ctx.strokeStyle = "rgba(224, 242, 254, " + (shine * 0.85).toFixed(3) + ")";
+                ctx.lineWidth = 1.1;
                 ctx.beginPath();
-                ctx.arc(bk.x, bk.y, bk.r, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.moveTo(gPt.x - arm, gPt.y);
+                ctx.lineTo(gPt.x + arm, gPt.y);
+                ctx.moveTo(gPt.x, gPt.y - arm);
+                ctx.lineTo(gPt.x, gPt.y + arm);
+                ctx.stroke();
             }
 
             window.requestAnimationFrame(drawFrame);
@@ -202,6 +240,6 @@
     document.addEventListener("DOMContentLoaded", function () {
         initPasswordToggle();
         initClock();
-        initNetworkStreams();
+        initOpticalFiberCanvas();
     });
 })();
