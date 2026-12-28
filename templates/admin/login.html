@@ -1,0 +1,77 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% if form.errors %}{% translate "Error:" %} {% endif %}{% translate "Admin Sign In" %} | {{ site_title|default:_('MPLS NOC AMS Admin') }}{% endblock %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "admin/css/login.css" %}">{{ form.media }}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login adm-login-page{% endblock %}
+
+{% block header %}{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="adm-login-backdrop" aria-hidden="true"></div>
+<div class="adm-login-scrim" aria-hidden="true"></div>
+
+<div class="adm-login-shell">
+    <section class="adm-login-card" aria-label="Sign in to MPLS NOC AMS Django Admin">
+        <header class="adm-login-header">
+            <div class="adm-login-logo">
+                <img src="{% static 'portal/img/railtel-logo.png' %}" alt="RailTel Logo">
+            </div>
+            <h1>MPLS NOC AMS</h1>
+            <p>Django System Administration Sign In</p>
+        </header>
+
+        <div class="adm-login-body">
+            {% if form.errors and not form.non_field_errors %}
+                <p class="errornote">
+                    {% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}
+                </p>
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                {% for error in form.non_field_errors %}
+                    <p class="errornote">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                <p class="errornote">
+                    {% blocktranslate trimmed %}
+                        You are authenticated as {{ username }}, but are not authorized to access Django System Administration. Sign in with a staff administrator account.
+                    {% endblocktranslate %}
+                </p>
+            {% endif %}
+
+            <form action="{{ app_path }}" method="post" id="login-form" novalidate>
+                {% csrf_token %}
+                <div class="form-row">
+                    {{ form.username.errors }}
+                    {{ form.username.label_tag }}
+                    {{ form.username }}
+                </div>
+                <div class="form-row">
+                    {{ form.password.errors }}
+                    {{ form.password.label_tag }}
+                    {{ form.password }}
+                    <input type="hidden" name="next" value="{{ next }}">
+                </div>
+                <div class="submit-row">
+                    <input type="submit" value="{% translate 'Sign In to System Admin' %}">
+                </div>
+            </form>
+
+            <div class="adm-login-footer">
+                <a href="{% url 'accounts:login' %}">&larr; Back to Main Portal Login</a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

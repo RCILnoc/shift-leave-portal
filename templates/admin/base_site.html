@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('MPLS NOC AMS Admin') }}{% endblock %}
+
+{% block extrahead %}{{ block.super }}
+<link rel="icon" type="image/png" href="{% static 'portal/img/railtel-logo.png' %}">
+<link rel="stylesheet" href="{% static 'portal/css/django_admin.css' %}?v=2">
+{% endblock %}
+
+{% block branding %}
+<div class="adm-brand">
+    <a href="{% url 'admin:index' %}" class="adm-brand-link">
+        <span class="adm-logo-box">
+            <img src="{% static 'portal/img/railtel-logo.png' %}" alt="RailTel Logo">
+        </span>
+        <span class="adm-brand-text">
+            <span class="adm-brand-title">{{ site_header|default:_('MPLS NOC AMS') }}</span>
+            <span class="adm-brand-sub">Django System Administration</span>
+        </span>
+    </a>
+</div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block userlinks %}
+    <a href="{% url 'portal:admin_home' %}" class="adm-nav-pill">Portal Console</a>
+    <a href="{% url 'portal:calendar_view' %}" class="adm-nav-pill adm-nav-pill-subtle">Calendar</a>
+    {% if user.has_usable_password %}
+        <a href="{% url 'admin:password_change' %}">{% translate 'Change password' %}</a>
+    {% endif %}
+    <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+        {% csrf_token %}
+        <button type="submit">{% translate 'Log out' %}</button>
+    </form>
+    {% include "admin/color_theme_toggle.html" %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

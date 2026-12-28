@@ -1,0 +1,101 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static log portal_admin_tags %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "admin/css/dashboard.css" %}">{% endblock %}
+
+{% block coltype %}colMS{% endblock %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block nav-sidebar %}{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block content %}
+{% get_admin_kpi_stats as kpis %}
+
+<section class="adm-hero">
+    <div class="adm-hero-copy">
+        <h1>MPLS NOC AMS &mdash; System Control Center</h1>
+        <p>Full database administration for shifts, attendance, compensatory leave (CR), night allowances, leaves, holidays, and user accounts.</p>
+    </div>
+    <div class="adm-hero-actions">
+        <a href="{% url 'portal:admin_home' %}" class="adm-btn adm-btn-primary">Admin Portal</a>
+        <a href="{% url 'portal:calendar_view' %}" class="adm-btn adm-btn-ghost">Team Calendar</a>
+        <a href="{% url 'portal:admin_night_allowance_manage' %}" class="adm-btn adm-btn-ghost">Night Allowances</a>
+        <a href="{% url 'portal:admin_exports' %}" class="adm-btn adm-btn-ghost">Reports &amp; Exports</a>
+        <a href="{% url 'portal:admin_users_manage' %}" class="adm-btn adm-btn-ghost">User Management</a>
+    </div>
+</section>
+
+<section class="adm-kpi-grid" aria-label="System overview metrics">
+    <a href="{% url 'admin:accounts_user_changelist' %}" class="adm-kpi-card accent-blue">
+        <span class="adm-kpi-label">Active Employees</span>
+        <span class="adm-kpi-value">{{ kpis.active_employees }}</span>
+        <span class="adm-kpi-meta">{{ kpis.total_users }} total accounts &rarr;</span>
+    </a>
+    <a href="{% url 'admin:portal_attendance_changelist' %}" class="adm-kpi-card accent-emerald">
+        <span class="adm-kpi-label">Attendance Records</span>
+        <span class="adm-kpi-value">{{ kpis.attendance_total }}</span>
+        <span class="adm-kpi-meta">{{ kpis.attendance_today }} today &middot; {{ kpis.night_shifts_total }} S3 Night &rarr;</span>
+    </a>
+    <a href="{% url 'admin:portal_nightallowancerequest_changelist' %}?status__exact=PENDING" class="adm-kpi-card accent-indigo">
+        <span class="adm-kpi-label">Pending Night Allowances</span>
+        <span class="adm-kpi-value">{{ kpis.pending_night_allowances }}</span>
+        <span class="adm-kpi-meta">Review S3 Night claims &rarr;</span>
+    </a>
+    <a href="{% url 'admin:portal_crrequest_changelist' %}?status__exact=PENDING" class="adm-kpi-card accent-amber">
+        <span class="adm-kpi-label">Pending CR Requests</span>
+        <span class="adm-kpi-value">{{ kpis.pending_cr }}</span>
+        <span class="adm-kpi-meta">{{ kpis.holidays_count }} confirmed holidays &rarr;</span>
+    </a>
+    <a href="{% url 'admin:portal_crredemption_changelist' %}?status__exact=PENDING" class="adm-kpi-card accent-cyan">
+        <span class="adm-kpi-label">Pending CR Redemptions</span>
+        <span class="adm-kpi-value">{{ kpis.pending_redemptions }}</span>
+        <span class="adm-kpi-meta">Comp-off redemption queue &rarr;</span>
+    </a>
+    <a href="{% url 'admin:portal_leaverequest_changelist' %}?status__exact=PENDING" class="adm-kpi-card accent-rose">
+        <span class="adm-kpi-label">Pending Leave Requests</span>
+        <span class="adm-kpi-value">{{ kpis.pending_leaves }}</span>
+        <span class="adm-kpi-meta">CL, Paid &amp; Medical leave &rarr;</span>
+    </a>
+</section>
+
+<div id="content-main">
+    {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+</div>
+{% endblock %}
+
+{% block sidebar %}
+<div id="content-related">
+    <div class="module" id="recent-actions-module">
+        <h2>{% translate 'Recent actions' %}</h2>
+        <h3>{% translate 'My actions' %}</h3>
+        {% get_admin_log 10 as admin_log for_user user %}
+        {% if not admin_log %}
+            <p class="adm-empty-note">{% translate 'No recent admin actions yet.' %}</p>
+        {% else %}
+            <ul class="actionlist">
+            {% for entry in admin_log %}
+                <li class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}deletelink{% endif %}">
+                    <span class="visually-hidden">{% if entry.is_addition %}{% translate 'Added:' %}{% elif entry.is_change %}{% translate 'Changed:' %}{% elif entry.is_deletion %}{% translate 'Deleted:' %}{% endif %}</span>
+                    {% if entry.is_deletion or not entry.get_admin_url %}
+                        {{ entry.object_repr }}
+                    {% else %}
+                        <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+                    {% endif %}
+                    <br>
+                    {% if entry.content_type %}
+                        <span class="mini quiet">{% filter capfirst %}{{ entry.content_type.name }}{% endfilter %}</span>
+                    {% else %}
+                        <span class="mini quiet">{% translate 'Unknown content' %}</span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
