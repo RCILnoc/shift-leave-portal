@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import time, timedelta
 
 from django.contrib.auth import get_user_model
 from django.contrib.staticfiles import finders
@@ -176,3 +176,74 @@ class DjangoAdminUITests(TestCase):
         self.leave.refresh_from_db()
         self.assertEqual(self.leave.status, LeaveRequest.Status.APPROVED)
         self.assertIsNotNone(self.leave.decided_at)
+
+    def test_django_admin_attendance_allows_any_date_and_auto_fills_shift_times(self):
+        self.client.login(username="super_admin", password="Password123!")
+        s1 = Shift.objects.get(shift_code="S1")
+        add_url = reverse("admin:portal_attendance_add")
+
+        # Add form does not require or render editable in_time / out_time inputs
+        get_resp = self.client.get(add_url)
+        self.assertEqual(get_resp.status_code, 200)
+        self.assertNotContains(get_resp, 'name="in_time"')
+        self.assertNotContains(get_resp, 'name="out_time"')
+
+        # Admin can mark Present 30 days back without specifying in_time/out_time
+        past_date = self.today - timedelta(days=30)
+        resp_past = self.client.post(
+            add_url,
+            {
+                "employee": self.emp.pk,
+                "att_date": past_date.isoformat(),
+                "shift": self.s3.pk,
+            },
+        )
+        self.assertEqual(resp_past.status_code, 302)
+        att_past = Attendance.objects.get(employee=self.emp, att_date=past_date)
+        self.assertEqual(att_past.status, Attendance.Status.PRESENT)
+        self.assertEqual(att_past.in_time, time(22, 0))
+        self.assertEqual(att_past.out_time, time(6, 0))
+
+        # Admin can also mark Present for a future date (10 days ahead)
+        future_date = self.today + timedelta(days=10)
+        resp_future = self.client.post(
+            add_url,
+            {
+                "employee": self.emp.pk,
+                "att_date": future_date.isoformat(),
+                "shift": s1.pk,
+            },
+        )
+        self.assertEqual(resp_future.status_code, 302)
+        att_future = Attendance.objects.get(employee=self.emp, att_date=future_date)
+        self.assertEqual(att_future.in_time, time(6, 0))
+        self.assertEqual(att_future.out_time, time(14, 0))
+
+        # Duplicate (employee, att_date) is still rejected cleanly
+        resp_dup = self.client.post(
+            add_url,
+            {
+                "employee": self.emp.pk,
+                "att_date": past_date.isoformat(),
+                "shift": s1.pk,
+            },
+        )
+        self.assertEqual(resp_dup.status_code, 200)
+        self.assertEqual(
+            Attendance.objects.filter(employee=self.emp, att_date=past_date).count(), 1
+        )
+
+        # Changing shift on an existing Attendance auto-updates in_time/out_time
+        change_url = reverse("admin:portal_attendance_change", args=[att_future.pk])
+        resp_chg = self.client.post(
+            change_url,
+            {
+                "employee": self.emp.pk,
+                "att_date": future_date.isoformat(),
+                "shift": self.s3.pk,
+            },
+        )
+        self.assertEqual(resp_chg.status_code, 302)
+        att_future.refresh_from_db()
+        self.assertEqual(att_future.in_time, time(22, 0))
+        self.assertEqual(att_future.out_time, time(6, 0))

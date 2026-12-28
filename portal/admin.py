@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from django.urls import reverse
@@ -87,8 +88,27 @@ class HolidayAdmin(admin.ModelAdmin):
         return super().get_queryset(request).defer("source_file__file_data")
 
 
+class AttendanceAdminForm(forms.ModelForm):
+    class Meta:
+        model = Attendance
+        fields = ("employee", "att_date", "shift")
+        help_texts = {
+            "att_date": "Admin can mark Present for any date (no 5-day restriction).",
+            "shift": "In Time and Out Time are set automatically from the selected shift.",
+        }
+
+    def _post_clean(self):
+        self.instance._allow_any_date = True
+        self.instance.status = Attendance.Status.PRESENT
+        if self.instance.shift_id:
+            self.instance.in_time = self.instance.shift.in_time
+            self.instance.out_time = self.instance.shift.out_time
+        super()._post_clean()
+
+
 @admin.register(Attendance)
 class AttendanceAdmin(admin.ModelAdmin):
+    form = AttendanceAdminForm
     list_display = (
         "employee",
         "att_date",
@@ -103,6 +123,12 @@ class AttendanceAdmin(admin.ModelAdmin):
     search_fields = ("employee__username", "employee__first_name", "employee__last_name")
     date_hierarchy = "att_date"
     list_per_page = 30
+    readonly_fields = ("in_time", "out_time", "status", "marked_at")
+
+    def get_fields(self, request, obj=None):
+        if obj is None:
+            return ("employee", "att_date", "shift")
+        return ("employee", "att_date", "shift", "in_time", "out_time", "status", "marked_at")
 
     @admin.display(description="Shift", ordering="shift__shift_code")
     def shift_badge_col(self, obj: Attendance) -> str:

@@ -99,7 +99,7 @@ class Attendance(models.Model):
 
     def clean(self):
         super().clean()
-        if self._state.adding and self.att_date:
+        if self._state.adding and self.att_date and not getattr(self, "_allow_any_date", False):
             today = timezone.localdate()
             earliest = today - timedelta(days=4)
             if self.att_date > today:
