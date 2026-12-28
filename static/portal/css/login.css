@@ -1,4 +1,4 @@
-/* IPMPL NOC AMS — Login Page Stylesheet (100% offline local CSS) */
+/* IPMPL NOC AMS — Animated Login Page Stylesheet (100% offline local CSS) */
 *,
 *::before,
 *::after {
@@ -18,11 +18,26 @@ body {
 body.login-page {
     min-height: 100vh;
     background:
-        radial-gradient(circle at 18% 22%, rgba(56, 48, 42, 0.52) 0%, transparent 48%),
-        radial-gradient(circle at 82% 76%, rgba(18, 76, 134, 0.58) 0%, transparent 55%),
-        linear-gradient(135deg, #1d242e 0%, #13253b 48%, #12365c 100%);
+        radial-gradient(circle at 18% 22%, rgba(56, 48, 42, 0.50) 0%, transparent 48%),
+        radial-gradient(circle at 82% 76%, rgba(14, 92, 164, 0.62) 0%, transparent 55%),
+        linear-gradient(135deg, #1b222c 0%, #10233a 48%, #0e345c 100%);
     overflow-x: hidden;
     position: relative;
+}
+
+/* Soft ambient breathing glow behind the card */
+body.login-page::before {
+    content: "";
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 560px;
+    height: 560px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(37, 99, 235, 0.06) 42%, transparent 72%);
+    pointer-events: none;
+    z-index: 0;
+    animation: auraPulse 6s ease-in-out infinite;
 }
 
 #network-bg {
@@ -46,45 +61,78 @@ body.login-page {
 }
 
 .login-card {
+    position: relative;
     width: 100%;
-    max-width: 420px;
+    max-width: 425px;
     background: #ffffff;
     border-radius: 14px;
     overflow: hidden;
     box-shadow:
-        0 24px 60px rgba(3, 10, 22, 0.52),
-        0 0 0 1px rgba(148, 163, 184, 0.18);
+        0 26px 65px rgba(2, 10, 24, 0.58),
+        0 0 0 1px rgba(125, 211, 252, 0.22);
+    animation: cardEnter 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Animated fiber-optic light beam across top edge of login card */
+.login-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent 0%, #38bdf8 45%, #34d399 65%, transparent 100%);
+    z-index: 3;
+    animation: fiberSweep 4.2s ease-in-out infinite;
 }
 
 .login-header {
-    background: linear-gradient(180deg, #162f4f 0%, #10243d 100%);
-    padding: 30px 28px 26px;
+    position: relative;
+    background: linear-gradient(180deg, #163052 0%, #0f233c 100%);
+    padding: 28px 28px 24px;
     text-align: center;
     color: #ffffff;
-    border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    overflow: hidden;
+}
+
+.login-header::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -100%;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.85) 50%, transparent 100%);
+    animation: fiberSweep 5.5s ease-in-out infinite 1.4s;
 }
 
 .brand-badge {
-    width: 48px;
-    height: 54px;
+    width: 60px;
+    height: 76px;
     margin: 0 auto 14px;
+    padding: 5px;
     background: #ffffff;
-    border-radius: 9px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.32),
+        0 0 0 3px rgba(56, 189, 248, 0.16);
+    animation: badgeGlow 3.8s ease-in-out infinite;
 }
 
-.brand-badge svg {
-    width: 34px;
-    height: 38px;
+.brand-badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
     display: block;
 }
 
 .login-title {
     margin: 0;
-    font-size: 1.38rem;
+    font-size: 1.4rem;
     font-weight: 700;
     letter-spacing: 0.03em;
     color: #ffffff;
@@ -96,6 +144,31 @@ body.login-page {
     font-weight: 400;
     color: #9bb3cb;
     letter-spacing: 0.01em;
+}
+
+.noc-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(15, 118, 110, 0.22);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #a7f3d0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.noc-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+    animation: dotPulse 1.8s ease-in-out infinite;
 }
 
 .login-body {
@@ -204,6 +277,8 @@ body.login-page {
 }
 
 .btn-signin {
+    position: relative;
+    overflow: hidden;
     width: 100%;
     margin-top: 6px;
     padding: 12px 16px;
@@ -223,9 +298,24 @@ body.login-page {
     transition: background 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
 }
 
+.btn-signin::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
+    transition: left 0.55s ease;
+}
+
+.btn-signin:hover::after {
+    left: 140%;
+}
+
 .btn-signin:hover {
     background: linear-gradient(180deg, #1d406d 0%, #132c4c 100%);
-    box-shadow: 0 6px 16px rgba(16, 36, 61, 0.36);
+    box-shadow: 0 8px 20px rgba(16, 36, 61, 0.38);
 }
 
 .btn-signin:active {
@@ -260,4 +350,70 @@ body.login-page {
     flex: 0 0 15px;
     margin-top: 1px;
     color: #3b82f6;
+}
+
+@keyframes cardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes fiberSweep {
+    0% {
+        left: -100%;
+    }
+    55%, 100% {
+        left: 120%;
+    }
+}
+
+@keyframes auraPulse {
+    0%, 100% {
+        opacity: 0.75;
+        transform: translate(-50%, -50%) scale(0.96);
+    }
+    50% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.06);
+    }
+}
+
+@keyframes badgeGlow {
+    0%, 100% {
+        box-shadow:
+            0 8px 22px rgba(0, 0, 0, 0.32),
+            0 0 0 3px rgba(56, 189, 248, 0.14);
+    }
+    50% {
+        box-shadow:
+            0 8px 26px rgba(14, 165, 233, 0.38),
+            0 0 0 5px rgba(56, 189, 248, 0.28);
+    }
+}
+
+@keyframes dotPulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.45;
+        transform: scale(0.8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.login-page::before,
+    .login-card,
+    .login-card::before,
+    .login-header::after,
+    .brand-badge,
+    .noc-status-dot {
+        animation: none !important;
+    }
 }

@@ -85,9 +85,10 @@ a:hover {
 }
 
 .sidebar-logo {
-    width: 38px;
-    height: 42px;
-    flex: 0 0 38px;
+    width: 44px;
+    height: 54px;
+    flex: 0 0 44px;
+    padding: 4px;
     background: #ffffff;
     border-radius: 8px;
     display: flex;
@@ -96,9 +97,11 @@ a:hover {
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.24);
 }
 
-.sidebar-logo svg {
-    width: 26px;
-    height: 30px;
+.sidebar-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
 }
 
 .sidebar-brand-text h1 {

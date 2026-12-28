@@ -21,6 +21,7 @@ class UIAndBrandingTests(TestCase):
             "portal/css/app.css",
             "portal/js/network-bg.js",
             "portal/js/app.js",
+            "portal/img/railtel-logo.png",
         ):
             self.assertIsNotNone(finders.find(asset), f"Missing static asset: {asset}")
 
@@ -30,6 +31,8 @@ class UIAndBrandingTests(TestCase):
         self.assertContains(resp, "IPMPL NOC AMS")
         self.assertContains(resp, "RailTel IPMPL NOC Attendance &amp; Shift Portal")
         self.assertContains(resp, "Sign In to System")
+        self.assertContains(resp, "railtel-logo.png")
+        self.assertContains(resp, "NOC LIVE")
         self.assertContains(resp, 'id="network-bg"')
         self.assertContains(resp, 'id="toggle-password"')
         self.assertContains(
@@ -51,6 +54,7 @@ class UIAndBrandingTests(TestCase):
             self.assertEqual(resp.status_code, 200)
             self.assertContains(resp, "IPMPL NOC AMS")
             self.assertContains(resp, "Admin Console")
+            self.assertContains(resp, "railtel-logo.png")
 
         self.client.login(username="emp_ui", password="Password123!")
         for name in (
@@ -65,3 +69,4 @@ class UIAndBrandingTests(TestCase):
             self.assertEqual(resp.status_code, 200)
             self.assertContains(resp, "IPMPL NOC AMS")
             self.assertContains(resp, "Employee Portal")
+            self.assertContains(resp, "railtel-logo.png")

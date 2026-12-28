@@ -1,4 +1,4 @@
-/* IPMPL NOC AMS — Live MPLS Network Data Packet Background Animation + Password Toggle */
+/* IPMPL NOC AMS — Enhanced MPLS Network Data Packet & Telemetry Canvas Animation + Password Toggle */
 (function () {
     "use strict";
 
@@ -35,14 +35,21 @@
         var height = 0;
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var nodes = [];
+        var coreIndices = [];
         var packets = [];
         var ripples = [];
-        var maxLinkDist = 210;
+        var tags = [];
+        var maxLinkDist = 230;
+        var frameTick = 0;
+        var scanX = -200;
+        var mouse = { x: -9999, y: -9999, active: false, lastBurst: 0 };
 
-        var PACKET_COLORS = [
-            { head: "#38bdf8", trail: "56, 189, 248" },
-            { head: "#60a5fa", trail: "96, 165, 250" },
-            { head: "#34d399", trail: "52, 211, 153" },
+        var PACKET_PALETTES = [
+            { head: "#38bdf8", trail: "56, 189, 248", label: "MPLS" },
+            { head: "#60a5fa", trail: "96, 165, 250", label: "LSP" },
+            { head: "#34d399", trail: "52, 211, 153", label: "10G" },
+            { head: "#7dd3fc", trail: "125, 211, 252", label: "TX/RX" },
+            { head: "#fbbf24", trail: "251, 191, 36", label: "QoS" },
         ];
 
         function resize() {
@@ -54,33 +61,37 @@
             canvas.style.height = height + "px";
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            maxLinkDist = Math.max(150, Math.min(235, Math.floor(Math.min(width, height) * 0.28)));
+            maxLinkDist = Math.max(170, Math.min(255, Math.floor(Math.min(width, height) * 0.31)));
             buildNodes();
         }
 
         function buildNodes() {
             var area = width * height;
-            var targetCount = Math.max(22, Math.min(46, Math.floor(area / 32000)));
+            var targetCount = Math.max(34, Math.min(54, Math.floor(area / 23000)));
             nodes = [];
+            coreIndices = [];
             packets = [];
             ripples = [];
+            tags = [];
 
             for (var i = 0; i < targetCount; i++) {
-                var isCore = i % 6 === 0;
+                var isCore = i % 5 === 0;
+                if (isCore) coreIndices.push(i);
                 nodes.push({
-                    x: Math.random() * width,
-                    y: Math.random() * height,
-                    vx: (Math.random() - 0.5) * (isCore ? 0.16 : 0.28),
-                    vy: (Math.random() - 0.5) * (isCore ? 0.16 : 0.28),
-                    r: isCore ? 4.2 : 2.6,
+                    x: 24 + Math.random() * Math.max(40, width - 48),
+                    y: 24 + Math.random() * Math.max(40, height - 48),
+                    vx: (Math.random() - 0.5) * (isCore ? 0.22 : 0.38),
+                    vy: (Math.random() - 0.5) * (isCore ? 0.22 : 0.38),
+                    r: isCore ? 4.8 : 2.8,
                     isCore: isCore,
-                    glow: 0,
+                    glow: isCore ? 0.45 : 0,
+                    ringAngle: Math.random() * Math.PI * 2,
                 });
             }
 
-            var initialPackets = Math.max(12, Math.floor(targetCount * 0.6));
+            var initialPackets = Math.max(28, Math.min(46, Math.floor(targetCount * 0.9)));
             for (var p = 0; p < initialPackets; p++) {
-                spawnPacket(null);
+                spawnPacket(null, Math.random() * 0.85);
             }
         }
 
@@ -93,14 +104,14 @@
                 var dx = a.x - b.x;
                 var dy = a.y - b.y;
                 var dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist <= maxLinkDist) {
+                if (dist <= maxLinkDist || (a.isCore && b.isCore && dist <= maxLinkDist * 1.45)) {
                     list.push(j);
                 }
             }
             return list;
         }
 
-        function spawnPacket(fromIdx) {
+        function spawnPacket(fromIdx, initialProgress) {
             if (nodes.length < 2) return;
             var start =
                 typeof fromIdx === "number"
@@ -108,7 +119,7 @@
                     : Math.floor(Math.random() * nodes.length);
             var neighbors = findNeighbors(start);
             if (!neighbors.length) {
-                for (var tries = 0; tries < 8; tries++) {
+                for (var tries = 0; tries < 10; tries++) {
                     start = Math.floor(Math.random() * nodes.length);
                     neighbors = findNeighbors(start);
                     if (neighbors.length) break;
@@ -117,23 +128,37 @@
             if (!neighbors.length) return;
 
             var target = neighbors[Math.floor(Math.random() * neighbors.length)];
-            var palette = PACKET_COLORS[Math.floor(Math.random() * PACKET_COLORS.length)];
+            // Favor cyan/blue/emerald, occasional amber QoS burst
+            var roll = Math.random();
+            var palette =
+                roll < 0.35
+                    ? PACKET_PALETTES[0]
+                    : roll < 0.62
+                    ? PACKET_PALETTES[1]
+                    : roll < 0.82
+                    ? PACKET_PALETTES[2]
+                    : roll < 0.93
+                    ? PACKET_PALETTES[3]
+                    : PACKET_PALETTES[4];
+
             packets.push({
                 from: start,
                 to: target,
-                t: 0,
-                speed: 0.008 + Math.random() * 0.011,
+                t: typeof initialProgress === "number" ? initialProgress : 0,
+                speed: 0.011 + Math.random() * 0.014,
                 palette: palette,
+                size: 2.8 + Math.random() * 1.4,
             });
         }
 
         function drawFrame(animate) {
+            frameTick += 1;
             ctx.clearRect(0, 0, width, height);
 
-            // Subtle NOC grid backdrop
-            ctx.strokeStyle = "rgba(148, 163, 184, 0.035)";
+            // 1. Subtle NOC coordinate grid
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.045)";
             ctx.lineWidth = 1;
-            var gridStep = 64;
+            var gridStep = 60;
             ctx.beginPath();
             for (var gx = 0; gx < width; gx += gridStep) {
                 ctx.moveTo(gx, 0);
@@ -145,19 +170,32 @@
             }
             ctx.stroke();
 
-            // Update router node positions
+            // 2. Soft moving telemetry scan wave across background
+            if (animate) {
+                scanX += 2.2;
+                if (scanX > width + 260) scanX = -260;
+            }
+            var scanGrad = ctx.createLinearGradient(scanX - 180, 0, scanX + 180, 0);
+            scanGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+            scanGrad.addColorStop(0.5, "rgba(56, 189, 248, 0.055)");
+            scanGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+            ctx.fillStyle = scanGrad;
+            ctx.fillRect(scanX - 180, 0, 360, height);
+
+            // 3. Move router nodes
             if (animate) {
                 for (var i = 0; i < nodes.length; i++) {
                     var n = nodes[i];
                     n.x += n.vx;
                     n.y += n.vy;
-                    if (n.x < 24 || n.x > width - 24) n.vx *= -1;
-                    if (n.y < 24 || n.y > height - 24) n.vy *= -1;
-                    if (n.glow > 0) n.glow = Math.max(0, n.glow - 0.025);
+                    if (n.x < 20 || n.x > width - 20) n.vx *= -1;
+                    if (n.y < 20 || n.y > height - 20) n.vy *= -1;
+                    if (n.glow > 0) n.glow = Math.max(0, n.glow - 0.022);
+                    if (n.isCore) n.ringAngle += 0.015;
                 }
             }
 
-            // Draw MPLS mesh links
+            // 4. Draw MPLS backbone & mesh links
             for (var aIdx = 0; aIdx < nodes.length; aIdx++) {
                 var a = nodes[aIdx];
                 for (var bIdx = aIdx + 1; bIdx < nodes.length; bIdx++) {
@@ -165,10 +203,19 @@
                     var dx = a.x - b.x;
                     var dy = a.y - b.y;
                     var dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist <= maxLinkDist) {
-                        var alpha = (1 - dist / maxLinkDist) * 0.22;
-                        ctx.strokeStyle = "rgba(96, 165, 250, " + alpha.toFixed(3) + ")";
-                        ctx.lineWidth = a.isCore && b.isCore ? 1.35 : 0.9;
+                    var bothCore = a.isCore && b.isCore;
+                    var limit = bothCore ? maxLinkDist * 1.45 : maxLinkDist;
+                    if (dist <= limit) {
+                        var ratio = 1 - dist / limit;
+                        if (bothCore) {
+                            ctx.strokeStyle =
+                                "rgba(56, 189, 248, " + (ratio * 0.34).toFixed(3) + ")";
+                            ctx.lineWidth = 1.45;
+                        } else {
+                            ctx.strokeStyle =
+                                "rgba(96, 165, 250, " + (ratio * 0.24).toFixed(3) + ")";
+                            ctx.lineWidth = 0.95;
+                        }
                         ctx.beginPath();
                         ctx.moveTo(a.x, a.y);
                         ctx.lineTo(b.x, b.y);
@@ -177,7 +224,26 @@
                 }
             }
 
-            // Update & draw traveling data packets with luminous trails
+            // 5. Subtle interactive links to mouse cursor
+            if (mouse.active) {
+                for (var mIdx = 0; mIdx < nodes.length; mIdx++) {
+                    var mn = nodes[mIdx];
+                    var mdx = mn.x - mouse.x;
+                    var mdy = mn.y - mouse.y;
+                    var mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+                    if (mdist < 185) {
+                        var mAlpha = (1 - mdist / 185) * 0.36;
+                        ctx.strokeStyle = "rgba(56, 189, 248, " + mAlpha.toFixed(3) + ")";
+                        ctx.lineWidth = 1.1;
+                        ctx.beginPath();
+                        ctx.moveTo(mouse.x, mouse.y);
+                        ctx.lineTo(mn.x, mn.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // 6. Update & draw traveling data packets with luminous comet trails
             for (var pIdx = packets.length - 1; pIdx >= 0; pIdx--) {
                 var pkt = packets[pIdx];
                 var src = nodes[pkt.from];
@@ -197,74 +263,131 @@
                         x: dst.x,
                         y: dst.y,
                         r: dst.r + 2,
-                        alpha: 0.55,
+                        alpha: 0.72,
                         color: pkt.palette.trail,
+                        speed: 0.85,
                     });
+                    if (dst.isCore) {
+                        ripples.push({
+                            x: dst.x,
+                            y: dst.y,
+                            r: dst.r + 6,
+                            alpha: 0.45,
+                            color: pkt.palette.trail,
+                            speed: 0.55,
+                        });
+                        if (tags.length < 8) {
+                            tags.push({
+                                x: dst.x + 10,
+                                y: dst.y - 10,
+                                text: pkt.palette.label,
+                                alpha: 0.65,
+                                color: pkt.palette.trail,
+                            });
+                        }
+                    }
                     var arrivedAt = pkt.to;
                     packets.splice(pIdx, 1);
-                    spawnPacket(arrivedAt);
+                    spawnPacket(arrivedAt, 0);
                     continue;
                 }
 
                 var px = src.x + (dst.x - src.x) * pkt.t;
                 var py = src.y + (dst.y - src.y) * pkt.t;
-                var tailT = Math.max(0, pkt.t - 0.16);
+                var tailT = Math.max(0, pkt.t - 0.22);
                 var tx = src.x + (dst.x - src.x) * tailT;
                 var ty = src.y + (dst.y - src.y) * tailT;
 
                 var grad = ctx.createLinearGradient(tx, ty, px, py);
                 grad.addColorStop(0, "rgba(" + pkt.palette.trail + ", 0)");
-                grad.addColorStop(1, "rgba(" + pkt.palette.trail + ", 0.95)");
+                grad.addColorStop(0.65, "rgba(" + pkt.palette.trail + ", 0.55)");
+                grad.addColorStop(1, "rgba(" + pkt.palette.trail + ", 1)");
 
                 ctx.strokeStyle = grad;
-                ctx.lineWidth = 2.4;
+                ctx.lineWidth = 2.8;
                 ctx.lineCap = "round";
                 ctx.beginPath();
                 ctx.moveTo(tx, ty);
                 ctx.lineTo(px, py);
                 ctx.stroke();
 
-                // Packet glowing head
-                ctx.fillStyle = pkt.palette.head;
+                // Outer bloom
+                ctx.fillStyle = "rgba(" + pkt.palette.trail + ", 0.34)";
                 ctx.beginPath();
-                ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+                ctx.arc(px, py, pkt.size * 2.6, 0, Math.PI * 2);
                 ctx.fill();
 
-                ctx.fillStyle = "rgba(" + pkt.palette.trail + ", 0.28)";
+                // Crisp bright core
+                ctx.fillStyle = "#ffffff";
                 ctx.beginPath();
-                ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+                ctx.arc(px, py, pkt.size * 0.6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = pkt.palette.head;
+                ctx.beginPath();
+                ctx.arc(px, py, pkt.size, 0, Math.PI * 2);
                 ctx.fill();
             }
 
-            // Arrival pulse ripples
+            // 7. Expanding arrival pulse ripples
             for (var rIdx = ripples.length - 1; rIdx >= 0; rIdx--) {
                 var rip = ripples[rIdx];
                 if (animate) {
-                    rip.r += 0.65;
-                    rip.alpha -= 0.022;
+                    rip.r += rip.speed;
+                    rip.alpha -= 0.02;
                 }
                 if (rip.alpha <= 0) {
                     ripples.splice(rIdx, 1);
                     continue;
                 }
                 ctx.strokeStyle = "rgba(" + rip.color + ", " + rip.alpha.toFixed(3) + ")";
-                ctx.lineWidth = 1.2;
+                ctx.lineWidth = 1.4;
                 ctx.beginPath();
                 ctx.arc(rip.x, rip.y, rip.r, 0, Math.PI * 2);
                 ctx.stroke();
             }
 
-            // Draw router nodes
+            // 8. Faint telemetry packet hop labels on Core Hubs
+            ctx.font = "600 9.5px Consolas, 'Segoe UI', monospace";
+            for (var tIdx = tags.length - 1; tIdx >= 0; tIdx--) {
+                var tag = tags[tIdx];
+                if (animate) {
+                    tag.y -= 0.35;
+                    tag.alpha -= 0.012;
+                }
+                if (tag.alpha <= 0) {
+                    tags.splice(tIdx, 1);
+                    continue;
+                }
+                ctx.fillStyle = "rgba(" + tag.color + ", " + tag.alpha.toFixed(3) + ")";
+                ctx.fillText(tag.text, tag.x, tag.y);
+            }
+
+            // 9. Draw router & Core MPLS Hub nodes
             for (var nIdx = 0; nIdx < nodes.length; nIdx++) {
                 var node = nodes[nIdx];
-                var haloRadius = node.r + 4 + node.glow * 5;
+                var haloRadius = node.r + 5 + node.glow * 7;
                 ctx.fillStyle =
-                    "rgba(56, 189, 248, " + (0.12 + node.glow * 0.25).toFixed(3) + ")";
+                    "rgba(56, 189, 248, " + (0.16 + node.glow * 0.32).toFixed(3) + ")";
                 ctx.beginPath();
                 ctx.arc(node.x, node.y, haloRadius, 0, Math.PI * 2);
                 ctx.fill();
 
-                ctx.fillStyle = node.isCore ? "#7dd3fc" : "#93c5fd";
+                if (node.isCore) {
+                    // Rotating dashed radar ring on Core MPLS Hubs
+                    ctx.save();
+                    ctx.translate(node.x, node.y);
+                    ctx.rotate(node.ringAngle);
+                    ctx.strokeStyle = "rgba(125, 211, 252, 0.42)";
+                    ctx.lineWidth = 1.1;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, node.r + 6.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                ctx.fillStyle = node.isCore ? "#bae6fd" : "#93c5fd";
                 ctx.beginPath();
                 ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2);
                 ctx.fill();
@@ -276,6 +399,28 @@
                 });
             }
         }
+
+        window.addEventListener("mousemove", function (evt) {
+            mouse.x = evt.clientX;
+            mouse.y = evt.clientY;
+            mouse.active = true;
+            var now = Date.now();
+            if (!reducedMotion && now - mouse.lastBurst > 320 && packets.length < 56) {
+                mouse.lastBurst = now;
+                for (var i = 0; i < nodes.length; i++) {
+                    var dx = nodes[i].x - mouse.x;
+                    var dy = nodes[i].y - mouse.y;
+                    if (dx * dx + dy * dy < 140 * 140) {
+                        spawnPacket(i, 0);
+                        break;
+                    }
+                }
+            }
+        });
+
+        window.addEventListener("mouseleave", function () {
+            mouse.active = false;
+        });
 
         resize();
         window.addEventListener("resize", resize);
