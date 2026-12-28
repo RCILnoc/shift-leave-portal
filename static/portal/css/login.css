@@ -1,4 +1,4 @@
-/* MPLS NOC AMS — Frosted Glass Holiday Beach Login Stylesheet (100% offline local CSS) */
+/* MPLS NOC AMS — Fiber-Optic Network Wallpaper + Frosted Glass Login Stylesheet (100% offline) */
 *,
 *::before,
 *::after {
@@ -17,50 +17,51 @@ body {
 
 body.login-page {
     min-height: 100vh;
-    background: #0d2b45;
+    background: #081526;
     overflow: hidden;
     position: relative;
 }
 
-/* Scenic tropical beach backdrop with gentle breeze zoom */
-.beach-backdrop {
+/* High-resolution symmetrical MPLS fiber-optic network wallpaper with calm drift */
+.network-backdrop {
     position: fixed;
     inset: -3.5%;
-    background: url("../img/login-beach-bg.jpg") center center / cover no-repeat;
+    background: url("../img/login-network-bg.jpg") center center / cover no-repeat;
     z-index: 0;
     pointer-events: none;
     will-change: transform;
-    animation: beachBreeze 22s ease-in-out infinite alternate;
+    animation: networkDrift 24s ease-in-out infinite alternate;
 }
 
-/* Warm golden-hour atmospheric sunlight shimmer */
-.beach-sunlight {
+/* Symmetrical left/right optical cyan-blue breathing ambient glow */
+.network-glow {
     position: fixed;
     inset: 0;
     background:
-        radial-gradient(circle at 68% 28%, rgba(255, 224, 168, 0.28) 0%, transparent 46%),
-        radial-gradient(circle at 30% 35%, rgba(125, 211, 252, 0.16) 0%, transparent 45%);
+        radial-gradient(circle at 18% 50%, rgba(56, 189, 248, 0.22) 0%, transparent 46%),
+        radial-gradient(circle at 82% 50%, rgba(56, 189, 248, 0.22) 0%, transparent 46%),
+        radial-gradient(circle at 50% 15%, rgba(37, 99, 235, 0.14) 0%, transparent 45%);
     z-index: 0;
     pointer-events: none;
-    animation: sunGlow 8s ease-in-out infinite alternate;
+    animation: glowPulse 7s ease-in-out infinite alternate;
 }
 
-/* Soft balanced coastal vignette so the login card stays effortlessly legible */
-.beach-scrim {
+/* Balanced deep-navy vignette so the frosted-glass login card pops cleanly */
+.network-scrim {
     position: fixed;
     inset: 0;
     background: linear-gradient(
         180deg,
-        rgba(9, 27, 48, 0.14) 0%,
-        rgba(9, 27, 48, 0.24) 55%,
-        rgba(7, 22, 40, 0.34) 100%
+        rgba(6, 18, 34, 0.26) 0%,
+        rgba(6, 18, 34, 0.34) 55%,
+        rgba(4, 14, 28, 0.48) 100%
     );
     z-index: 0;
     pointer-events: none;
 }
 
-/* Live ocean sparkles, drifting clouds, breeze motes & distant seabirds canvas */
-#beach-anim {
+/* Calm optical fiber light streams & soft bokeh canvas */
+#network-anim {
     position: fixed;
     inset: 0;
     width: 100%;
@@ -70,8 +71,8 @@ body.login-page {
     display: block;
 }
 
-/* Smooth layered animated shoreline waves along the bottom edge */
-.ocean-waves {
+/* Smooth layered animated cyan/blue telecom signal wave ribbons at bottom */
+.signal-waves {
     position: fixed;
     left: 0;
     right: 0;
@@ -82,7 +83,7 @@ body.login-page {
     overflow: hidden;
 }
 
-.ocean-waves .wave {
+.signal-waves .wave {
     position: absolute;
     left: -10%;
     bottom: 0;
@@ -91,15 +92,15 @@ body.login-page {
 }
 
 .wave-layer-1 path {
-    fill: rgba(56, 189, 248, 0.16);
+    fill: rgba(56, 189, 248, 0.14);
 }
 
 .wave-layer-2 path {
-    fill: rgba(255, 255, 255, 0.14);
+    fill: rgba(96, 165, 250, 0.12);
 }
 
 .wave-layer-3 path {
-    fill: rgba(14, 116, 144, 0.18);
+    fill: rgba(14, 165, 233, 0.16);
 }
 
 .wave-layer-1 {
@@ -125,15 +126,15 @@ body.login-page {
     gap: 8px;
     padding: 7px 14px;
     border-radius: 999px;
-    background: rgba(11, 29, 52, 0.62);
+    background: rgba(10, 26, 48, 0.68);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    border: 1px solid rgba(125, 211, 252, 0.28);
     color: #e2f2ff;
     font-size: 0.74rem;
     font-weight: 600;
     letter-spacing: 0.06em;
-    box-shadow: 0 8px 24px rgba(4, 18, 36, 0.28);
+    box-shadow: 0 8px 24px rgba(2, 10, 24, 0.36);
 }
 
 .noc-status-dot {
@@ -166,22 +167,22 @@ body.login-page {
     max-width: 408px;
     border-radius: 18px;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.90);
     backdrop-filter: blur(18px) saturate(145%);
     -webkit-backdrop-filter: blur(18px) saturate(145%);
     box-shadow:
-        0 28px 70px rgba(4, 18, 38, 0.46),
-        0 0 0 1px rgba(255, 255, 255, 0.52);
+        0 28px 72px rgba(2, 10, 26, 0.58),
+        0 0 0 1px rgba(125, 211, 252, 0.28);
     animation: cardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .login-header {
     position: relative;
-    background: linear-gradient(180deg, rgba(16, 42, 74, 0.90) 0%, rgba(11, 30, 54, 0.94) 100%);
+    background: linear-gradient(180deg, rgba(16, 42, 74, 0.92) 0%, rgba(11, 30, 54, 0.96) 100%);
     padding: 26px 26px 22px;
     text-align: center;
     color: #ffffff;
-    border-bottom: 1px solid rgba(125, 211, 252, 0.25);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.28);
 }
 
 .brand-badge {
@@ -195,8 +196,8 @@ body.login-page {
     align-items: center;
     justify-content: center;
     box-shadow:
-        0 8px 22px rgba(0, 0, 0, 0.28),
-        0 0 0 3px rgba(255, 255, 255, 0.14);
+        0 8px 22px rgba(0, 0, 0, 0.30),
+        0 0 0 3px rgba(56, 189, 248, 0.18);
     animation: logoFloat 5s ease-in-out infinite;
 }
 
@@ -225,7 +226,7 @@ body.login-page {
 
 .login-body {
     padding: 24px 26px 22px;
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.94);
 }
 
 .login-alert {
@@ -270,7 +271,7 @@ body.login-page {
     border-radius: 8px;
     overflow: hidden;
     background: #ffffff;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .input-group:focus-within {
@@ -417,16 +418,16 @@ body.login-page {
     color: #0284c7;
 }
 
-@keyframes beachBreeze {
+@keyframes networkDrift {
     0% {
         transform: scale(1) translate3d(0, 0, 0);
     }
     100% {
-        transform: scale(1.06) translate3d(-0.6%, -0.8%, 0);
+        transform: scale(1.055) translate3d(0, -0.8%, 0);
     }
 }
 
-@keyframes sunGlow {
+@keyframes glowPulse {
     0% {
         opacity: 0.72;
     }
@@ -516,8 +517,8 @@ body.login-page {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .beach-backdrop,
-    .beach-sunlight,
+    .network-backdrop,
+    .network-glow,
     .wave-layer-1,
     .wave-layer-2,
     .wave-layer-3,

@@ -22,7 +22,7 @@ class UIAndBrandingTests(TestCase):
             "portal/js/login.js",
             "portal/js/app.js",
             "portal/img/railtel-logo.png",
-            "portal/img/login-beach-bg.jpg",
+            "portal/img/login-network-bg.jpg",
         ):
             self.assertIsNotNone(finders.find(asset), f"Missing static asset: {asset}")
 
@@ -34,9 +34,9 @@ class UIAndBrandingTests(TestCase):
         self.assertContains(resp, "Sign In to System")
         self.assertContains(resp, "railtel-logo.png")
         self.assertContains(resp, "NOC LIVE")
-        self.assertContains(resp, "beach-backdrop")
-        self.assertContains(resp, 'id="beach-anim"')
-        self.assertContains(resp, "ocean-waves")
+        self.assertContains(resp, "network-backdrop")
+        self.assertContains(resp, 'id="network-anim"')
+        self.assertContains(resp, "signal-waves")
         self.assertContains(resp, "login.js")
         self.assertContains(resp, 'id="toggle-password"')
         self.assertContains(

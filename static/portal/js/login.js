@@ -1,4 +1,4 @@
-/* MPLS NOC AMS — Coastal Beach Animations, Live Clock & Password Toggle */
+/* MPLS NOC AMS — Calm Symmetrical Optical Fiber Streams, Live Clock & Password Toggle */
 (function () {
     "use strict";
 
@@ -37,8 +37,8 @@
         window.setInterval(tick, 1000);
     }
 
-    function initBeachCanvas() {
-        var canvas = document.getElementById("beach-anim");
+    function initNetworkStreams() {
+        var canvas = document.getElementById("network-anim");
         if (!canvas) return;
         var ctx = canvas.getContext("2d");
         if (!ctx) return;
@@ -50,11 +50,24 @@
         var width = 0;
         var height = 0;
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        var sparkles = [];
-        var motes = [];
-        var clouds = [];
-        var birds = [];
+        var pulses = [];
+        var bokeh = [];
         var t = 0;
+
+        // 4 calm horizontal/curved optical fiber lanes spanning across the screen
+        var LANES = [
+            { yFrac: 0.22, amp: 24, freq: 1.5, phase: 0.0 },
+            { yFrac: 0.40, amp: 18, freq: 2.0, phase: 1.2 },
+            { yFrac: 0.62, amp: 20, freq: 1.8, phase: 2.4 },
+            { yFrac: 0.78, amp: 26, freq: 1.4, phase: 3.6 },
+        ];
+
+        function laneY(lane, xNorm) {
+            return (
+                height * lane.yFrac +
+                Math.sin(xNorm * Math.PI * lane.freq + lane.phase + t * 0.35) * lane.amp
+            );
+        }
 
         function resize() {
             width = window.innerWidth;
@@ -64,141 +77,118 @@
             canvas.style.width = width + "px";
             canvas.style.height = height + "px";
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            seedScene();
+            seedElements();
         }
 
-        function seedScene() {
-            sparkles = [];
-            motes = [];
-            clouds = [];
-            birds = [];
+        function seedElements() {
+            pulses = [];
+            bokeh = [];
 
-            // 1. Shimmering ocean water sparkles (across y = 52% .. 76%)
-            for (var s = 0; s < 38; s++) {
-                sparkles.push({
-                    x: Math.random() * width,
-                    y: height * (0.52 + Math.random() * 0.24),
-                    size: 1.4 + Math.random() * 2.4,
-                    phase: Math.random() * Math.PI * 2,
-                    speed: 0.025 + Math.random() * 0.035,
+            // 7 symmetrical pairs (14 calm optical pulses gliding smoothly left->right and right->left)
+            for (var i = 0; i < 7; i++) {
+                var laneIdx = i % LANES.length;
+                var speed = 0.0018 + (i % 3) * 0.00045;
+                var startX = (i * 0.17) % 1;
+                pulses.push({
+                    lane: laneIdx,
+                    xNorm: startX,
+                    dir: 1,
+                    speed: speed,
+                    length: 0.055,
+                });
+                pulses.push({
+                    lane: laneIdx,
+                    xNorm: 1 - startX,
+                    dir: -1,
+                    speed: speed,
+                    length: 0.055,
                 });
             }
 
-            // 2. Warm sunlit coastal breeze bokeh motes
-            for (var m = 0; m < 24; m++) {
-                motes.push({
-                    x: Math.random() * width,
-                    y: Math.random() * height,
-                    r: 1.5 + Math.random() * 3.2,
-                    vx: 0.18 + Math.random() * 0.28,
-                    vy: -0.15 - Math.random() * 0.22,
-                    alpha: 0.16 + Math.random() * 0.26,
-                    phase: Math.random() * Math.PI * 2,
-                });
-            }
-
-            // 3. Soft translucent golden-hour clouds drifting gently across upper sky
-            for (var c = 0; c < 5; c++) {
-                clouds.push({
-                    x: (width / 5) * c + Math.random() * 80,
-                    y: height * (0.09 + (c % 3) * 0.08),
-                    rx: 95 + Math.random() * 75,
-                    ry: 22 + Math.random() * 14,
-                    vx: 0.12 + Math.random() * 0.12,
-                    alpha: 0.09 + Math.random() * 0.07,
-                });
-            }
-
-            // 4. Distant graceful gliding seabirds across upper horizon
-            for (var b = 0; b < 3; b++) {
-                birds.push({
-                    x: width * (0.15 + b * 0.28),
-                    y: height * (0.16 + b * 0.055),
-                    vx: 0.42 + b * 0.09,
-                    span: 9 + b * 2.2,
-                    phase: b * 1.7,
-                });
+            // Gentle symmetric floating cyan/ice-blue optical bokeh motes
+            for (var b = 0; b < 12; b++) {
+                var bx = (0.04 + Math.random() * 0.34) * width;
+                var by = Math.random() * height;
+                var r = 1.6 + Math.random() * 2.6;
+                var vy = -0.14 - Math.random() * 0.18;
+                var alpha = 0.18 + Math.random() * 0.24;
+                var phase = Math.random() * Math.PI * 2;
+                bokeh.push({ x: bx, y: by, r: r, vy: vy, alpha: alpha, phase: phase });
+                bokeh.push({ x: width - bx, y: by, r: r, vy: vy, alpha: alpha, phase: phase });
             }
         }
 
         function drawFrame() {
-            t += 0.02;
+            t += 0.016;
             ctx.clearRect(0, 0, width, height);
 
-            // Draw drifting translucent clouds
-            for (var cIdx = 0; cIdx < clouds.length; cIdx++) {
-                var cl = clouds[cIdx];
-                cl.x += cl.vx;
-                if (cl.x - cl.rx > width + 40) cl.x = -cl.rx - 40;
-
-                var cGrad = ctx.createRadialGradient(cl.x, cl.y, 4, cl.x, cl.y, cl.rx);
-                cGrad.addColorStop(0, "rgba(255, 248, 236, " + cl.alpha.toFixed(3) + ")");
-                cGrad.addColorStop(1, "rgba(255, 248, 236, 0)");
-                ctx.save();
-                ctx.translate(cl.x, cl.y);
-                ctx.scale(1, cl.ry / cl.rx);
-                ctx.fillStyle = cGrad;
-                ctx.beginPath();
-                ctx.arc(0, 0, cl.rx, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            }
-
-            // Draw twinkling ocean water glints
-            for (var sIdx = 0; sIdx < sparkles.length; sIdx++) {
-                var sp = sparkles[sIdx];
-                sp.phase += sp.speed;
-                var twinkle = Math.max(0, Math.sin(sp.phase));
-                if (twinkle < 0.08) continue;
-
-                var alpha = twinkle * 0.72;
-                ctx.strokeStyle = "rgba(255, 252, 240, " + alpha.toFixed(3) + ")";
+            // 1. Draw delicate translucent curved optical fiber streams
+            for (var l = 0; l < LANES.length; l++) {
+                var lane = LANES[l];
+                ctx.strokeStyle = "rgba(125, 211, 252, 0.13)";
                 ctx.lineWidth = 1.1;
-                var arm = sp.size * (1.2 + twinkle * 1.4);
                 ctx.beginPath();
-                ctx.moveTo(sp.x - arm, sp.y);
-                ctx.lineTo(sp.x + arm, sp.y);
-                ctx.moveTo(sp.x, sp.y - arm * 0.55);
-                ctx.lineTo(sp.x, sp.y + arm * 0.55);
+                var steps = 48;
+                for (var s = 0; s <= steps; s++) {
+                    var xn = s / steps;
+                    var px = xn * width;
+                    var py = laneY(lane, xn);
+                    if (s === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
                 ctx.stroke();
             }
 
-            // Draw warm sunlit coastal breeze motes
-            for (var mIdx = 0; mIdx < motes.length; mIdx++) {
-                var mt = motes[mIdx];
-                mt.x += mt.vx + Math.sin(t + mt.phase) * 0.12;
-                mt.y += mt.vy;
-                if (mt.x > width + 10) mt.x = -10;
-                if (mt.y < -10) {
-                    mt.y = height + 10;
-                    mt.x = Math.random() * width;
-                }
+            // 2. Draw smooth luminous optical light pulses gliding along the fiber curves
+            for (var pIdx = 0; pIdx < pulses.length; pIdx++) {
+                var p = pulses[pIdx];
+                p.xNorm += p.speed * p.dir;
+                if (p.xNorm > 1.08) p.xNorm = -0.08;
+                if (p.xNorm < -0.08) p.xNorm = 1.08;
 
-                var mAlpha = mt.alpha * (0.65 + 0.35 * Math.sin(t * 1.5 + mt.phase));
-                ctx.fillStyle = "rgba(255, 244, 214, " + mAlpha.toFixed(3) + ")";
+                var pLane = LANES[p.lane];
+                var headX = p.xNorm * width;
+                var headY = laneY(pLane, p.xNorm);
+                var tailNorm = p.xNorm - p.length * p.dir;
+                var tailX = tailNorm * width;
+                var tailY = laneY(pLane, tailNorm);
+
+                var grad = ctx.createLinearGradient(tailX, tailY, headX, headY);
+                grad.addColorStop(0, "rgba(56, 189, 248, 0)");
+                grad.addColorStop(0.7, "rgba(56, 189, 248, 0.55)");
+                grad.addColorStop(1, "rgba(224, 242, 254, 0.95)");
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 2.4;
+                ctx.lineCap = "round";
                 ctx.beginPath();
-                ctx.arc(mt.x, mt.y, mt.r, 0, Math.PI * 2);
+                ctx.moveTo(tailX, tailY);
+                var midNorm = (tailNorm + p.xNorm) * 0.5;
+                ctx.quadraticCurveTo(midNorm * width, laneY(pLane, midNorm), headX, headY);
+                ctx.stroke();
+
+                // Soft optical head glow
+                ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
+                ctx.beginPath();
+                ctx.arc(headX, headY, 5.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = "#e0f2fe";
+                ctx.beginPath();
+                ctx.arc(headX, headY, 2.0, 0, Math.PI * 2);
                 ctx.fill();
             }
 
-            // Draw distant gliding seabirds
-            ctx.strokeStyle = "rgba(30, 58, 92, 0.42)";
-            ctx.lineWidth = 1.4;
-            ctx.lineCap = "round";
-            for (var bIdx = 0; bIdx < birds.length; bIdx++) {
-                var bd = birds[bIdx];
-                bd.x += bd.vx;
-                bd.y += Math.sin(t * 0.9 + bd.phase) * 0.14;
-                if (bd.x > width + 30) {
-                    bd.x = -30;
-                    bd.y = height * (0.14 + Math.random() * 0.14);
-                }
-                var flap = Math.sin(t * 3.2 + bd.phase) * (bd.span * 0.34);
+            // 3. Draw gentle symmetric floating cyan bokeh particles
+            for (var bIdx = 0; bIdx < bokeh.length; bIdx++) {
+                var bk = bokeh[bIdx];
+                bk.y += bk.vy;
+                if (bk.y < -10) bk.y = height + 10;
+                var a = bk.alpha * (0.65 + 0.35 * Math.sin(t * 1.4 + bk.phase));
+                ctx.fillStyle = "rgba(125, 211, 252, " + a.toFixed(3) + ")";
                 ctx.beginPath();
-                ctx.moveTo(bd.x - bd.span, bd.y - flap);
-                ctx.quadraticCurveTo(bd.x - bd.span * 0.45, bd.y - bd.span * 0.35, bd.x, bd.y);
-                ctx.quadraticCurveTo(bd.x + bd.span * 0.45, bd.y - bd.span * 0.35, bd.x + bd.span, bd.y - flap);
-                ctx.stroke();
+                ctx.arc(bk.x, bk.y, bk.r, 0, Math.PI * 2);
+                ctx.fill();
             }
 
             window.requestAnimationFrame(drawFrame);
@@ -212,6 +202,6 @@
     document.addEventListener("DOMContentLoaded", function () {
         initPasswordToggle();
         initClock();
-        initBeachCanvas();
+        initNetworkStreams();
     });
 })();
