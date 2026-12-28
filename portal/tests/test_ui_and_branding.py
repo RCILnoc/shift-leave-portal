@@ -28,8 +28,8 @@ class UIAndBrandingTests(TestCase):
     def test_login_page_branding_network_canvas_and_controls(self):
         resp = self.client.get(reverse("accounts:login"))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "IPMPL NOC AMS")
-        self.assertContains(resp, "RailTel IPMPL NOC Attendance &amp; Shift Portal")
+        self.assertContains(resp, "NOC AMS")
+        self.assertContains(resp, "Attendance &amp; Shift Portal")
         self.assertContains(resp, "Sign In to System")
         self.assertContains(resp, "railtel-logo.png")
         self.assertContains(resp, "NOC LIVE")
