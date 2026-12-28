@@ -152,6 +152,9 @@ def get_filtered_export_data(
     employee=None,
     from_date: date | None = None,
     to_date: date | None = None,
+    shift=None,
+    status: str = "",
+    leave_type: str = "",
 ) -> dict:
     attendances = Attendance.objects.select_related("employee", "shift").order_by(
         "-att_date", "employee__username"
@@ -177,6 +180,20 @@ def get_filtered_export_data(
         cr_redemptions = cr_redemptions.filter(employee=employee)
         leave_requests = leave_requests.filter(employee=employee)
         night_allowances = night_allowances.filter(employee=employee)
+
+    if shift is not None:
+        attendances = attendances.filter(shift=shift)
+        cr_requests = cr_requests.filter(shift=shift)
+        night_allowances = night_allowances.filter(shift=shift)
+
+    if status:
+        cr_requests = cr_requests.filter(status=status)
+        cr_redemptions = cr_redemptions.filter(status=status)
+        leave_requests = leave_requests.filter(status=status)
+        night_allowances = night_allowances.filter(status=status)
+
+    if leave_type:
+        leave_requests = leave_requests.filter(leave_type=leave_type)
 
     if from_date is not None:
         attendances = attendances.filter(att_date__gte=from_date)

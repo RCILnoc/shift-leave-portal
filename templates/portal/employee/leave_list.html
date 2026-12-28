@@ -23,9 +23,43 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>My Leave Requests</h3>
+            <h3>My Leave Requests <span class="badge badge-employee">{{ leave_requests|length }}</span> {% if has_filters %}<span class="filter-active-badge">Filtered</span>{% endif %}</h3>
             <p class="card-subtitle">Status of your CL, Paid Leave, and Medical Leave applications</p>
         </div>
+    </div>
+    <div class="filter-bar-panel">
+        <form method="get" class="styled-form filter-form">
+            <p>
+                <label for="elv_f_type">Leave Type</label>
+                <select id="elv_f_type" name="leave_type">
+                    <option value="">All Leave Types</option>
+                    {% for code, label in leave_type_choices %}
+                        <option value="{{ code }}" {% if selected_leave_type == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="elv_f_status">Status</label>
+                <select id="elv_f_status" name="status">
+                    <option value="">All Statuses</option>
+                    {% for code, label in status_choices %}
+                        <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="elv_f_from">From Date</label>
+                <input id="elv_f_from" type="date" name="from_date" value="{{ from_date }}">
+            </p>
+            <p>
+                <label for="elv_f_to">To Date</label>
+                <input id="elv_f_to" type="date" name="to_date" value="{{ to_date }}">
+            </p>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="{% url 'portal:employee_leave' %}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
     </div>
     <div class="card-body no-pad">
         {% if leave_requests %}

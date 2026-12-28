@@ -4,6 +4,7 @@ from django.shortcuts import redirect, render
 
 from accounts.decorators import employee_required
 
+from .filters import month_date_bounds, parse_int, parse_iso_date, parse_month_str
 from .forms import (
     AttendanceForm,
     CRRedemptionForm,
@@ -103,12 +104,37 @@ def employee_attendance(request):
         form = AttendanceForm(user)
 
     shifts = Shift.objects.all()
-    attendances = list(Attendance.objects.filter(employee=user).select_related("shift"))
+    att_qs = Attendance.objects.filter(employee=user).select_related("shift")
+
+    shift_id = parse_int(request.GET.get("shift"))
+    selected_month = parse_month_str(request.GET.get("month"))
+    from_date = parse_iso_date(request.GET.get("from_date"))
+    to_date = parse_iso_date(request.GET.get("to_date"))
+    selected_tag = (request.GET.get("tag") or "").strip()
+    if selected_tag not in {"holiday", "night"}:
+        selected_tag = ""
+
+    if shift_id is not None:
+        att_qs = att_qs.filter(shift_id=shift_id)
+    bounds = month_date_bounds(selected_month)
+    if bounds:
+        att_qs = att_qs.filter(att_date__gte=bounds[0], att_date__lte=bounds[1])
+    if from_date is not None:
+        att_qs = att_qs.filter(att_date__gte=from_date)
+    if to_date is not None:
+        att_qs = att_qs.filter(att_date__lte=to_date)
+    if selected_tag == "night":
+        att_qs = att_qs.filter(shift__shift_code=NIGHT_SHIFT_CODE)
+
+    attendances = list(att_qs)
     holiday_map = dict(
         Holiday.objects.filter(
             holiday_date__in=[a.att_date for a in attendances]
         ).values_list("holiday_date", "holiday_name")
     )
+    if selected_tag == "holiday":
+        attendances = [a for a in attendances if a.att_date in holiday_map]
+
     existing_cr_dates = set(
         CRRequest.objects.filter(employee=user).values_list("holiday_date", flat=True)
     )
@@ -136,6 +162,12 @@ def employee_attendance(request):
             "shifts": shifts,
             "form": form,
             "attendance_rows": attendance_rows,
+            "selected_shift": str(shift_id) if shift_id else "",
+            "selected_month": selected_month,
+            "from_date": from_date.isoformat() if from_date else "",
+            "to_date": to_date.isoformat() if to_date else "",
+            "selected_tag": selected_tag,
+            "has_filters": any([shift_id, selected_month, from_date, to_date, selected_tag]),
         },
     )
 
@@ -167,6 +199,20 @@ def employee_cr(request):
         .select_related("shift")
         .prefetch_related("redemptions")
     )
+
+    selected_status = (request.GET.get("status") or "").strip()
+    shift_id = parse_int(request.GET.get("shift"))
+    selected_month = parse_month_str(request.GET.get("month"))
+
+    if selected_status in CRRequest.Status.values:
+        cr_requests = cr_requests.filter(status=selected_status)
+    else:
+        selected_status = ""
+    if shift_id is not None:
+        cr_requests = cr_requests.filter(shift_id=shift_id)
+    if selected_month:
+        cr_requests = cr_requests.filter(holiday_month=selected_month)
+
     return render(
         request,
         "portal/employee/cr_list.html",
@@ -174,6 +220,12 @@ def employee_cr(request):
             "eligible_holidays": eligible_holidays,
             "form": form,
             "cr_requests": cr_requests,
+            "shifts": Shift.objects.all(),
+            "status_choices": CRRequest.Status.choices,
+            "selected_status": selected_status,
+            "selected_shift": str(shift_id) if shift_id else "",
+            "selected_month": selected_month,
+            "has_filters": any([selected_status, shift_id, selected_month]),
         },
     )
 
@@ -201,6 +253,23 @@ def employee_cr_redeem(request):
 
     available_crs = get_available_credited_crs(user)
     redemptions = CRRedemption.objects.filter(employee=user).select_related("cr_request")
+
+    selected_status = (request.GET.get("status") or "").strip()
+    selected_month = parse_month_str(request.GET.get("month"))
+    from_date = parse_iso_date(request.GET.get("from_date"))
+    to_date = parse_iso_date(request.GET.get("to_date"))
+
+    if selected_status in CRRedemption.Status.values:
+        redemptions = redemptions.filter(status=selected_status)
+    else:
+        selected_status = ""
+    if selected_month:
+        redemptions = redemptions.filter(redeem_month=selected_month)
+    if from_date is not None:
+        redemptions = redemptions.filter(to_date__gte=from_date)
+    if to_date is not None:
+        redemptions = redemptions.filter(from_date__lte=to_date)
+
     return render(
         request,
         "portal/employee/cr_redeem.html",
@@ -208,6 +277,12 @@ def employee_cr_redeem(request):
             "form": form,
             "available_crs": available_crs,
             "redemptions": redemptions,
+            "status_choices": CRRedemption.Status.choices,
+            "selected_status": selected_status,
+            "selected_month": selected_month,
+            "from_date": from_date.isoformat() if from_date else "",
+            "to_date": to_date.isoformat() if to_date else "",
+            "has_filters": any([selected_status, selected_month, from_date, to_date]),
         },
     )
 
@@ -234,12 +309,38 @@ def employee_leave(request):
         form = LeaveRequestForm(user)
 
     leave_requests = LeaveRequest.objects.filter(employee=user)
+
+    selected_leave_type = (request.GET.get("leave_type") or "").strip()
+    selected_status = (request.GET.get("status") or "").strip()
+    from_date = parse_iso_date(request.GET.get("from_date"))
+    to_date = parse_iso_date(request.GET.get("to_date"))
+
+    if selected_leave_type in LeaveRequest.LeaveType.values:
+        leave_requests = leave_requests.filter(leave_type=selected_leave_type)
+    else:
+        selected_leave_type = ""
+    if selected_status in LeaveRequest.Status.values:
+        leave_requests = leave_requests.filter(status=selected_status)
+    else:
+        selected_status = ""
+    if from_date is not None:
+        leave_requests = leave_requests.filter(to_date__gte=from_date)
+    if to_date is not None:
+        leave_requests = leave_requests.filter(from_date__lte=to_date)
+
     return render(
         request,
         "portal/employee/leave_list.html",
         {
             "form": form,
             "leave_requests": leave_requests,
+            "leave_type_choices": LeaveRequest.LeaveType.choices,
+            "status_choices": LeaveRequest.Status.choices,
+            "selected_leave_type": selected_leave_type,
+            "selected_status": selected_status,
+            "from_date": from_date.isoformat() if from_date else "",
+            "to_date": to_date.isoformat() if to_date else "",
+            "has_filters": any([selected_leave_type, selected_status, from_date, to_date]),
         },
     )
 
@@ -286,6 +387,23 @@ def employee_night_allowance(request):
     night_allowance_requests = NightAllowanceRequest.objects.filter(
         employee=user
     ).select_related("shift")
+
+    selected_status = (request.GET.get("status") or "").strip()
+    selected_month = parse_month_str(request.GET.get("month"))
+    from_date = parse_iso_date(request.GET.get("from_date"))
+    to_date = parse_iso_date(request.GET.get("to_date"))
+
+    if selected_status in NightAllowanceRequest.Status.values:
+        night_allowance_requests = night_allowance_requests.filter(status=selected_status)
+    else:
+        selected_status = ""
+    if selected_month:
+        night_allowance_requests = night_allowance_requests.filter(night_month=selected_month)
+    if from_date is not None:
+        night_allowance_requests = night_allowance_requests.filter(night_date__gte=from_date)
+    if to_date is not None:
+        night_allowance_requests = night_allowance_requests.filter(night_date__lte=to_date)
+
     return render(
         request,
         "portal/employee/night_allowance.html",
@@ -293,5 +411,11 @@ def employee_night_allowance(request):
             "form": form,
             "eligible_night_shifts": eligible_night_shifts,
             "night_allowance_requests": night_allowance_requests,
+            "status_choices": NightAllowanceRequest.Status.choices,
+            "selected_status": selected_status,
+            "selected_month": selected_month,
+            "from_date": from_date.isoformat() if from_date else "",
+            "to_date": to_date.isoformat() if to_date else "",
+            "has_filters": any([selected_status, selected_month, from_date, to_date]),
         },
     )

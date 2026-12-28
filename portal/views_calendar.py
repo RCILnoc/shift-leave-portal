@@ -10,6 +10,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
 
+from .filters import parse_int
 from .models import (
     Attendance,
     CRRedemption,
@@ -17,6 +18,7 @@ from .models import (
     Holiday,
     LeaveRequest,
     NightAllowanceRequest,
+    Shift,
 )
 from .services import NIGHT_SHIFT_CODE
 
@@ -60,6 +62,8 @@ def calendar_view(request):
     year, month = _parse_year_month(request)
     today = timezone.localdate()
     target_employee, mode = _resolve_target_employee(request)
+    shift_id = parse_int(request.GET.get("shift"))
+    selected_shift = Shift.objects.filter(pk=shift_id).first() if shift_id else None
 
     first_day = date(year, month, 1)
     last_day = date(year, month, calendar.monthrange(year, month)[1])
@@ -101,6 +105,11 @@ def calendar_view(request):
         cr_qs = cr_qs.filter(employee=target_employee)
         red_qs = red_qs.filter(employee=target_employee)
         leave_qs = leave_qs.filter(employee=target_employee)
+
+    if selected_shift is not None:
+        att_qs = att_qs.filter(shift=selected_shift)
+        na_qs = na_qs.filter(shift=selected_shift)
+        cr_qs = cr_qs.filter(shift=selected_shift)
 
     holidays_by_date: dict[date, Holiday] = {h.holiday_date: h for h in holidays_qs}
 
@@ -247,6 +256,8 @@ def calendar_view(request):
         "mode": mode,
         "target_employee": target_employee,
         "employees": employees,
+        "shifts": Shift.objects.all(),
+        "selected_shift": selected_shift,
         "year": year,
         "month": month,
         "month_name": first_day.strftime("%B %Y"),
@@ -279,6 +290,8 @@ def calendar_day_details(request):
         return JsonResponse({"error": "Invalid date format. Use YYYY-MM-DD."}, status=400)
 
     target_employee, mode = _resolve_target_employee(request)
+    shift_id = parse_int(request.GET.get("shift"))
+    selected_shift = Shift.objects.filter(pk=shift_id).first() if shift_id else None
 
     holidays = list(
         Holiday.objects.filter(holiday_date=target_date)
@@ -317,6 +330,11 @@ def calendar_day_details(request):
         cr_qs = cr_qs.filter(employee=target_employee)
         red_qs = red_qs.filter(employee=target_employee)
         leave_qs = leave_qs.filter(employee=target_employee)
+
+    if selected_shift is not None:
+        att_qs = att_qs.filter(shift=selected_shift)
+        na_qs = na_qs.filter(shift=selected_shift)
+        cr_qs = cr_qs.filter(shift=selected_shift)
 
     attendances_data = []
     shift_counts = {"S1": 0, "S2": 0, "S3": 0, "S4": 0}

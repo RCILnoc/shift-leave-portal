@@ -34,9 +34,34 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>Declared Holidays</h3>
+            <h3>Declared Holidays <span class="badge badge-employee">{{ holidays|length }}</span> {% if has_filters %}<span class="filter-active-badge">Filtered</span>{% endif %}</h3>
             <p class="card-subtitle">Marking Present on any declared holiday makes you eligible to apply for Compensatory Leave (CR)</p>
         </div>
+    </div>
+    <div class="filter-bar-panel">
+        <form method="get" class="styled-form filter-form">
+            <p>
+                <label for="shol_f_q">Search Holiday</label>
+                <input id="shol_f_q" type="search" name="q" value="{{ q }}" placeholder="Holiday name...">
+            </p>
+            <p>
+                <label for="shol_f_month">Month</label>
+                <input id="shol_f_month" type="month" name="month" value="{{ selected_month }}">
+            </p>
+            <p>
+                <label for="shol_f_pdf">Source Calendar</label>
+                <select id="shol_f_pdf" name="source_file">
+                    <option value="">All Calendar PDFs</option>
+                    {% for hf in holiday_files %}
+                        <option value="{{ hf.pk }}" {% if selected_source_file == hf.pk|stringformat:"s" %}selected{% endif %}>{{ hf.file_name }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="{% url 'portal:holidays_list' %}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
     </div>
     <div class="card-body no-pad">
         {% if holidays %}

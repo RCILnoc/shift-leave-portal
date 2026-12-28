@@ -21,8 +21,21 @@ from .models import (
 )
 
 
-def _format_filter_summary(employee, from_date, to_date) -> str:
+def _format_filter_summary(
+    employee,
+    from_date,
+    to_date,
+    shift=None,
+    status: str = "",
+    leave_type: str = "",
+) -> str:
     parts = [f"Employee: {employee.username}" if employee else "Employee: All"]
+    if shift:
+        parts.append(f"Shift: {shift.shift_code}")
+    if status:
+        parts.append(f"Status: {status}")
+    if leave_type:
+        parts.append(f"Leave Type: {leave_type}")
     if from_date:
         parts.append(f"From: {from_date:%Y-%m-%d}")
     if to_date:
@@ -42,6 +55,9 @@ def admin_exports(request):
             employee=form.cleaned_data.get("employee"),
             from_date=form.cleaned_data.get("from_date"),
             to_date=form.cleaned_data.get("to_date"),
+            shift=form.cleaned_data.get("shift"),
+            status=form.cleaned_data.get("status") or "",
+            leave_type=form.cleaned_data.get("leave_type") or "",
         )
     else:
         data = {
@@ -79,6 +95,9 @@ def admin_export_download(request, section: str, fmt: str):
     employee = None
     from_date = None
     to_date = None
+    shift = None
+    status = ""
+    leave_type = ""
     if request.GET:
         form = ExportFilterForm(request.GET)
         if not form.is_valid():
@@ -86,12 +105,24 @@ def admin_export_download(request, section: str, fmt: str):
         employee = form.cleaned_data.get("employee")
         from_date = form.cleaned_data.get("from_date")
         to_date = form.cleaned_data.get("to_date")
+        shift = form.cleaned_data.get("shift")
+        status = form.cleaned_data.get("status") or ""
+        leave_type = form.cleaned_data.get("leave_type") or ""
 
-    data = get_filtered_export_data(employee=employee, from_date=from_date, to_date=to_date)
+    data = get_filtered_export_data(
+        employee=employee,
+        from_date=from_date,
+        to_date=to_date,
+        shift=shift,
+        status=status,
+        leave_type=leave_type,
+    )
     stamp = timezone.localdate().strftime("%Y%m%d")
 
     if fmt == "pdf":
-        summary = _format_filter_summary(employee, from_date, to_date)
+        summary = _format_filter_summary(
+            employee, from_date, to_date, shift=shift, status=status, leave_type=leave_type
+        )
         pdf_bytes = generate_export_pdf(section=section, data=data, filter_summary=summary)
         response = HttpResponse(pdf_bytes, content_type="application/pdf")
         response["Content-Disposition"] = (

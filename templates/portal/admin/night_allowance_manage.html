@@ -7,6 +7,53 @@
 <div class="card">
     <div class="card-header">
         <div>
+            <h3>Filter Night Allowances {% if has_filters %}<span class="filter-active-badge">Filtered</span>{% endif %}</h3>
+            <p class="card-subtitle">Filter pending and historical S3 Night allowance requests by employee, status, month, or date range</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="get" class="styled-form filter-form">
+            <p>
+                <label for="na_filter_employee">Employee</label>
+                <select id="na_filter_employee" name="employee">
+                    <option value="">All Employees</option>
+                    {% for emp in employees %}
+                        <option value="{{ emp.pk }}" {% if selected_employee == emp.pk|stringformat:"s" %}selected{% endif %}>{{ emp.username }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="na_filter_status">Status</label>
+                <select id="na_filter_status" name="status">
+                    <option value="">All Statuses</option>
+                    {% for code, label in status_choices %}
+                        <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="na_filter_month">Month (YYYY-MM)</label>
+                <input id="na_filter_month" type="month" name="month" value="{{ selected_month }}">
+            </p>
+            <p>
+                <label for="na_filter_from">From Date</label>
+                <input id="na_filter_from" type="date" name="from_date" value="{{ from_date }}">
+            </p>
+            <p>
+                <label for="na_filter_to">To Date</label>
+                <input id="na_filter_to" type="date" name="to_date" value="{{ to_date }}">
+            </p>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Apply Filter</button>
+                <a href="{% url 'portal:admin_night_allowance_manage' %}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
             <h3>Pending Night Allowance Requests</h3>
             <p class="card-subtitle">Employees who completed S3 Night (22:00&ndash;06:00) shift and requested Night Allowance</p>
         </div>
@@ -54,39 +101,9 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>All Night Allowance Requests</h3>
-            <p class="card-subtitle">Filter by employee, status, or month ({{ all_night_allowances|length }} shown)</p>
+            <h3>All Night Allowance Requests <span class="badge badge-night">{{ all_night_allowances|length }}</span></h3>
+            <p class="card-subtitle">Complete history across all employees</p>
         </div>
-    </div>
-    <div class="card-body">
-        <form method="get" class="styled-form filter-form">
-            <p>
-                <label for="na_filter_employee">Employee</label>
-                <select id="na_filter_employee" name="employee">
-                    <option value="">All Employees</option>
-                    {% for emp in employees %}
-                        <option value="{{ emp.pk }}" {% if selected_employee == emp.pk|stringformat:"s" %}selected{% endif %}>{{ emp.username }}</option>
-                    {% endfor %}
-                </select>
-            </p>
-            <p>
-                <label for="na_filter_status">Status</label>
-                <select id="na_filter_status" name="status">
-                    <option value="">All Statuses</option>
-                    {% for code, label in status_choices %}
-                        <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                </select>
-            </p>
-            <p>
-                <label for="na_filter_month">Month (YYYY-MM)</label>
-                <input id="na_filter_month" type="month" name="month" value="{{ selected_month }}">
-            </p>
-            <div class="filter-actions">
-                <button type="submit" class="btn btn-primary">Filter</button>
-                <a href="{% url 'portal:admin_night_allowance_manage' %}" class="btn btn-secondary">Reset</a>
-            </div>
-        </form>
     </div>
     <div class="card-body no-pad">
         {% if all_night_allowances %}

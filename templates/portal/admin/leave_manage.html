@@ -7,6 +7,58 @@
 <div class="card">
     <div class="card-header">
         <div>
+            <h3>Filter Leave Requests {% if has_filters %}<span class="filter-active-badge">Filtered</span>{% endif %}</h3>
+            <p class="card-subtitle">Filter pending and historical leaves by employee, leave type, status, or date range</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="get" class="styled-form filter-form">
+            <p>
+                <label for="lv_f_emp">Employee</label>
+                <select id="lv_f_emp" name="employee">
+                    <option value="">All Employees</option>
+                    {% for emp in employees %}
+                        <option value="{{ emp.pk }}" {% if selected_employee == emp.pk|stringformat:"s" %}selected{% endif %}>{{ emp.username }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="lv_f_type">Leave Type</label>
+                <select id="lv_f_type" name="leave_type">
+                    <option value="">All Leave Types</option>
+                    {% for code, label in leave_type_choices %}
+                        <option value="{{ code }}" {% if selected_leave_type == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="lv_f_status">Status</label>
+                <select id="lv_f_status" name="status">
+                    <option value="">All Statuses</option>
+                    {% for code, label in status_choices %}
+                        <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="lv_f_from">From Date</label>
+                <input id="lv_f_from" type="date" name="from_date" value="{{ from_date }}">
+            </p>
+            <p>
+                <label for="lv_f_to">To Date</label>
+                <input id="lv_f_to" type="date" name="to_date" value="{{ to_date }}">
+            </p>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Apply Filter</button>
+                <a href="{% url 'portal:admin_leave_manage' %}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
             <h3>Pending Leave Requests</h3>
             <p class="card-subtitle">Approve or reject employee CL, Paid Leave, and Medical Leave requests</p>
         </div>
@@ -56,7 +108,7 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>All Leave Requests</h3>
+            <h3>All Leave Requests <span class="badge badge-employee">{{ all_leaves|length }}</span></h3>
             <p class="card-subtitle">Complete leave history across all employees</p>
         </div>
     </div>

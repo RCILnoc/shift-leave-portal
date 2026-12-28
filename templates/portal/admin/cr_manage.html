@@ -7,6 +7,62 @@
 <div class="card">
     <div class="card-header">
         <div>
+            <h3>Filter CR Requests {% if has_filters %}<span class="filter-active-badge">Filtered</span>{% endif %}</h3>
+            <p class="card-subtitle">Filter pending and historical CR requests by employee, status, shift, month, or date range</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="get" class="styled-form filter-form">
+            <p>
+                <label for="cr_f_emp">Employee</label>
+                <select id="cr_f_emp" name="employee">
+                    <option value="">All Employees</option>
+                    {% for emp in employees %}
+                        <option value="{{ emp.pk }}" {% if selected_employee == emp.pk|stringformat:"s" %}selected{% endif %}>{{ emp.username }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="cr_f_status">Status</label>
+                <select id="cr_f_status" name="status">
+                    <option value="">All Statuses</option>
+                    {% for code, label in status_choices %}
+                        <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="cr_f_shift">Shift</label>
+                <select id="cr_f_shift" name="shift">
+                    <option value="">All Shifts</option>
+                    {% for s in shifts %}
+                        <option value="{{ s.pk }}" {% if selected_shift == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.shift_code }} {{ s.shift_name }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="cr_f_month">Holiday Month</label>
+                <input id="cr_f_month" type="month" name="month" value="{{ selected_month }}">
+            </p>
+            <p>
+                <label for="cr_f_from">From Date</label>
+                <input id="cr_f_from" type="date" name="from_date" value="{{ from_date }}">
+            </p>
+            <p>
+                <label for="cr_f_to">To Date</label>
+                <input id="cr_f_to" type="date" name="to_date" value="{{ to_date }}">
+            </p>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Apply Filter</button>
+                <a href="{% url 'portal:admin_cr_manage' %}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
             <h3>Pending CR Requests</h3>
             <p class="card-subtitle">Approving credits the CR against the month of the holiday worked</p>
         </div>
@@ -54,7 +110,7 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>All CR Requests</h3>
+            <h3>All CR Requests <span class="badge badge-employee">{{ all_crs|length }}</span></h3>
             <p class="card-subtitle">Complete history across all employees</p>
         </div>
     </div>

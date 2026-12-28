@@ -205,6 +205,7 @@
 
         var detailsUrl = calRoot.getAttribute("data-details-url");
         var employeeId = calRoot.getAttribute("data-employee-id") || "";
+        var shiftId = calRoot.getAttribute("data-shift-id") || "";
         var defaultDate = calRoot.getAttribute("data-default-date") || "";
         var titleEl = document.getElementById("day-detail-title");
         var subtitleEl = document.getElementById("day-detail-subtitle");
@@ -227,6 +228,9 @@
             var url = detailsUrl + "?date=" + encodeURIComponent(isoDate);
             if (employeeId) {
                 url += "&employee=" + encodeURIComponent(employeeId);
+            }
+            if (shiftId) {
+                url += "&shift=" + encodeURIComponent(shiftId);
             }
 
             window

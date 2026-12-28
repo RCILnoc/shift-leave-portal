@@ -92,9 +92,38 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>All System Users</h3>
+            <h3>All System Users <span class="badge badge-employee">{{ users|length }} shown</span> {% if has_filters %}<span class="filter-active-badge">Filtered</span>{% endif %}</h3>
             <p class="card-subtitle">Edit details, reset passwords, or deactivate departed users (historical records are always preserved)</p>
         </div>
+    </div>
+    <div class="filter-bar-panel">
+        <form method="get" class="styled-form filter-form">
+            <p>
+                <label for="usr_f_q">Search User</label>
+                <input id="usr_f_q" type="search" name="q" value="{{ q }}" placeholder="Username, name, or email...">
+            </p>
+            <p>
+                <label for="usr_f_role">Role</label>
+                <select id="usr_f_role" name="role">
+                    <option value="">All Roles</option>
+                    {% for code, label in role_choices %}
+                        <option value="{{ code }}" {% if selected_role == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="usr_f_active">Account Status</label>
+                <select id="usr_f_active" name="active">
+                    <option value="">All Statuses</option>
+                    <option value="active" {% if selected_active == "active" %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if selected_active == "inactive" %}selected{% endif %}>Inactive</option>
+                </select>
+            </p>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="{% url 'portal:admin_users_manage' %}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
     </div>
     <div class="card-body no-pad">
         {% if users %}

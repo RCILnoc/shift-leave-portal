@@ -52,9 +52,46 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>My Attendance History</h3>
+            <h3>My Attendance History <span class="badge badge-employee">{{ attendance_rows|length }}</span> {% if has_filters %}<span class="filter-active-badge">Filtered</span>{% endif %}</h3>
             <p class="card-subtitle">Holiday attendance is flagged for CR; S3 Night shift attendance is flagged for Night Allowance</p>
         </div>
+    </div>
+    <div class="filter-bar-panel">
+        <form method="get" class="styled-form filter-form">
+            <p>
+                <label for="att_f_shift">Shift</label>
+                <select id="att_f_shift" name="shift">
+                    <option value="">All Shifts</option>
+                    {% for s in shifts %}
+                        <option value="{{ s.pk }}" {% if selected_shift == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.shift_code }} {{ s.shift_name }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="att_f_month">Month</label>
+                <input id="att_f_month" type="month" name="month" value="{{ selected_month }}">
+            </p>
+            <p>
+                <label for="att_f_from">From Date</label>
+                <input id="att_f_from" type="date" name="from_date" value="{{ from_date }}">
+            </p>
+            <p>
+                <label for="att_f_to">To Date</label>
+                <input id="att_f_to" type="date" name="to_date" value="{{ to_date }}">
+            </p>
+            <p>
+                <label for="att_f_tag">Eligibility</label>
+                <select id="att_f_tag" name="tag">
+                    <option value="">All Records</option>
+                    <option value="holiday" {% if selected_tag == "holiday" %}selected{% endif %}>Holiday Work (CR)</option>
+                    <option value="night" {% if selected_tag == "night" %}selected{% endif %}>S3 Night (Night Allowance)</option>
+                </select>
+            </p>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="{% url 'portal:employee_attendance' %}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
     </div>
     <div class="card-body no-pad">
         {% if attendance_rows %}

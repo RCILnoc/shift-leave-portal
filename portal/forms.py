@@ -319,11 +319,36 @@ class AdminDecisionForm(forms.Form):
 
 
 class ExportFilterForm(forms.Form):
+    STATUS_CHOICES = [
+        ("", "All Statuses"),
+        ("PENDING", "Pending"),
+        ("APPROVED", "Approved"),
+        ("CREDITED", "Credited"),
+        ("REDEEMED", "Redeemed"),
+        ("REJECTED", "Rejected"),
+    ]
+
     employee = forms.ModelChoiceField(
         label="Employee",
         queryset=User.objects.none(),
         required=False,
         empty_label="All Employees",
+    )
+    shift = forms.ModelChoiceField(
+        label="Shift",
+        queryset=Shift.objects.all(),
+        required=False,
+        empty_label="All Shifts",
+    )
+    status = forms.ChoiceField(
+        label="Status",
+        choices=STATUS_CHOICES,
+        required=False,
+    )
+    leave_type = forms.ChoiceField(
+        label="Leave Type",
+        choices=[("", "All Leave Types"), *LeaveRequest.LeaveType.choices],
+        required=False,
     )
     from_date = forms.DateField(
         label="From Date",

@@ -27,10 +27,40 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>My CR History</h3>
+            <h3>My CR History <span class="badge badge-employee">{{ cr_requests|length }}</span> {% if has_filters %}<span class="filter-active-badge">Filtered</span>{% endif %}</h3>
             <p class="card-subtitle">All pending, credited, redeemed, and rejected CR requests</p>
         </div>
         <a href="{% url 'portal:employee_cr_redeem' %}" class="btn btn-secondary btn-sm">Go to Redeem CR</a>
+    </div>
+    <div class="filter-bar-panel">
+        <form method="get" class="styled-form filter-form">
+            <p>
+                <label for="ecr_f_status">Status</label>
+                <select id="ecr_f_status" name="status">
+                    <option value="">All Statuses</option>
+                    {% for code, label in status_choices %}
+                        <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="ecr_f_shift">Shift</label>
+                <select id="ecr_f_shift" name="shift">
+                    <option value="">All Shifts</option>
+                    {% for s in shifts %}
+                        <option value="{{ s.pk }}" {% if selected_shift == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.shift_code }} {{ s.shift_name }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="ecr_f_month">Holiday Month</label>
+                <input id="ecr_f_month" type="month" name="month" value="{{ selected_month }}">
+            </p>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="{% url 'portal:employee_cr' %}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
     </div>
     <div class="card-body no-pad">
         {% if cr_requests %}

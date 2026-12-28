@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import get_user_model, update_session_auth_hash
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -31,13 +32,42 @@ def admin_users_manage(request):
     else:
         form = AdminUserCreateForm()
 
-    users = User.objects.order_by("role", "username")
+    all_users_qs = User.objects.order_by("role", "username")
+    users = all_users_qs
+
+    q = (request.GET.get("q") or "").strip()
+    selected_role = (request.GET.get("role") or "").strip()
+    selected_active = (request.GET.get("active") or "").strip()
+
+    if q:
+        users = users.filter(
+            Q(username__icontains=q)
+            | Q(first_name__icontains=q)
+            | Q(last_name__icontains=q)
+            | Q(email__icontains=q)
+        )
+    if selected_role in User.Role.values:
+        users = users.filter(role=selected_role)
+    else:
+        selected_role = ""
+    if selected_active == "active":
+        users = users.filter(is_active=True)
+    elif selected_active == "inactive":
+        users = users.filter(is_active=False)
+    else:
+        selected_active = ""
+
     context = {
         "form": form,
         "users": users,
-        "total_users": users.count(),
+        "total_users": all_users_qs.count(),
         "active_admins": User.objects.filter(role=User.Role.ADMIN, is_active=True).count(),
         "active_employees": User.objects.filter(role=User.Role.EMPLOYEE, is_active=True).count(),
+        "role_choices": User.Role.choices,
+        "q": q,
+        "selected_role": selected_role,
+        "selected_active": selected_active,
+        "has_filters": any([q, selected_role, selected_active]),
     }
     return render(request, "portal/admin/users_manage.html", context)
 

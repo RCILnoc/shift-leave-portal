@@ -7,6 +7,53 @@
 <div class="card">
     <div class="card-header">
         <div>
+            <h3>Filter CR Redemptions {% if has_filters %}<span class="filter-active-badge">Filtered</span>{% endif %}</h3>
+            <p class="card-subtitle">Filter pending and historical CR redemptions by employee, status, credited month, or date range</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="get" class="styled-form filter-form">
+            <p>
+                <label for="red_f_emp">Employee</label>
+                <select id="red_f_emp" name="employee">
+                    <option value="">All Employees</option>
+                    {% for emp in employees %}
+                        <option value="{{ emp.pk }}" {% if selected_employee == emp.pk|stringformat:"s" %}selected{% endif %}>{{ emp.username }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="red_f_status">Status</label>
+                <select id="red_f_status" name="status">
+                    <option value="">All Statuses</option>
+                    {% for code, label in status_choices %}
+                        <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="red_f_month">Credited Month</label>
+                <input id="red_f_month" type="month" name="month" value="{{ selected_month }}">
+            </p>
+            <p>
+                <label for="red_f_from">From Date</label>
+                <input id="red_f_from" type="date" name="from_date" value="{{ from_date }}">
+            </p>
+            <p>
+                <label for="red_f_to">To Date</label>
+                <input id="red_f_to" type="date" name="to_date" value="{{ to_date }}">
+            </p>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Apply Filter</button>
+                <a href="{% url 'portal:admin_cr_redemption_manage' %}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
             <h3>Pending CR Redemptions</h3>
             <p class="card-subtitle">Review which credited month's CR each employee is redeeming</p>
         </div>
@@ -56,7 +103,7 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>All CR Redemptions</h3>
+            <h3>All CR Redemptions <span class="badge badge-employee">{{ all_redemptions|length }}</span></h3>
             <p class="card-subtitle">Complete redemption history across all employees</p>
         </div>
     </div>

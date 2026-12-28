@@ -596,9 +596,11 @@ a:hover {
 }
 
 .styled-form input[type="text"],
+.styled-form input[type="search"],
 .styled-form input[type="email"],
 .styled-form input[type="password"],
 .styled-form input[type="date"],
+.styled-form input[type="month"],
 .styled-form input[type="file"],
 .styled-form select,
 .styled-form textarea,
@@ -1195,6 +1197,25 @@ table.data-table tfoot td {
     color: var(--text-primary);
     border-top: 2px solid var(--navy-900);
     font-size: 0.84rem;
+}
+
+.filter-bar-panel {
+    padding: 14px 20px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+}
+
+.filter-active-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--blue-bg);
+    color: var(--blue-text);
+    border: 1px solid var(--blue-border);
+    vertical-align: middle;
 }
 
 @media (max-width: 760px) {
