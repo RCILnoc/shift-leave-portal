@@ -4,6 +4,8 @@ import calendar
 import re
 from datetime import date
 
+from django.core.paginator import Paginator
+
 _MONTH_RE = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
 
 
@@ -39,3 +41,11 @@ def parse_int(raw: str | None) -> int | None:
     if text.isdigit():
         return int(text)
     return None
+
+
+def paginate_queryset(request, queryset, param_name: str = "page", per_page: int = 50):
+    paginator = Paginator(queryset, per_page)
+    page_obj = paginator.get_page(request.GET.get(param_name))
+    params = request.GET.copy()
+    params.pop(param_name, None)
+    return page_obj, params.urlencode()

@@ -121,7 +121,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for req in all_night_allowances %}
+                        {% for req in all_night_allowances_page %}
                             <tr>
                                 <td><strong>{{ req.employee.username }}</strong></td>
                                 <td class="nowrap">{{ req.night_date|date:"Y-m-d" }}</td>
@@ -135,6 +135,7 @@
                     </tbody>
                 </table>
             </div>
+            {% include "portal/partials/pagination.html" with page_obj=all_night_allowances_page base_query=page_query %}
         {% else %}
             <div class="empty-state-box">
                 <span>{% if has_filters %}No Night Allowance requests match your current filter.{% else %}No Night Allowance requests found.{% endif %}</span>

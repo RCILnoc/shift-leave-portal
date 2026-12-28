@@ -1,80 +1,79 @@
-# Shift, Leave, and Optional Attendance Portal (Foundation)
+# MPLS NOC AMS — Shift, Leave, Night Allowance & Optional Attendance Portal
 
-Bare-minimum functional Django 5.x + local SQLite (`db.sqlite3`) foundation for a company Shift, Leave, and Optional Attendance Portal running on a local server.
+Production-ready Django 5.2 (LTS) enterprise portal with 100% offline UI assets, Waitress/Gunicorn + WhiteNoise static serving, dual SQLite (WAL) / Oracle Autonomous DB support, interactive Employee & Admin calendars, Night Shift Allowance workflow, and branded PDF/Excel reporting.
 
-## Included Scope
-- **Custom `User` model** (`accounts.User`) with `ADMIN` and `EMPLOYEE` roles, PBKDF2 password hashing, Django built-in login/logout, and strict role-based access control.
-- **4 predefined 8-hour shifts** seeded automatically by migration (`portal/migrations/0002_seed_shifts.py`):
-  - `S1` Morning (`06:00–14:00`)
-  - `S2` Day (`14:00–22:00`)
-  - `S3` Night (`22:00–06:00`, crosses midnight)
-  - `S4` General (`09:00–17:00`)
-- **Optional self-marked attendance** (today + last 4 days = 5 calendar dates; no future dates; auto-copied shift in/out times; no admin approval, no late/absent penalties, never blocked by leaves).
-- **Holiday calendar**: Admin uploads the 1-year company holiday PDF (stored in SQLite `BLOB` `HolidayFile.file_data`) and adds/confirms holiday dates; Employees and Admins can view holidays and download the PDF.
-- **Compensatory Leave (CR)**: Marking `PRESENT` on a declared holiday makes an employee eligible to apply for CR. Admin approves (`CREDITED` against the holiday's month) or rejects (`REJECTED`). Employees redeem a credited CR by selecting which credited month is used; Admin approves (transitioning both `CRRedemption` and `CRRequest` to `REDEEMED`) or rejects (`REJECTED`, leaving the CR `CREDITED`).
-- **Leave requests**: Single-day or multi-day `CL`, `Paid Leave`, or `Medical Leave` with Admin approval/rejection and remarks.
-- **Admin reports & exports**: Admin can view all employees' Attendance & Shift, CR (Requests & Redemptions), and Leave Requests in separate sections (with optional Employee and Date Range filters) and download combined or per-section reports in **PDF** and **Excel (`.xlsx`)**.
-- **Minimal unstyled HTML5 templates** ready for styling in the next step. No sample user data, no DRF, no JS frameworks.
-
----
-
-## Prerequisites
-- Python 3.10+ (verified on Python 3.14.10)
-- No external or online database server required — uses local SQLite (`db.sqlite3`).
+## Features
+- **Custom User Model & Strict RBAC (`ADMIN` / `EMPLOYEE`):** PBKDF2 password hashing, brute-force login throttling, and strict role isolation across all routes.
+- **4 Predefined 8-Hour Shifts** (seeded via migration):
+  - `S1 Morning`: `06:00–14:00`
+  - `S2 Day`: `14:00–22:00`
+  - `S3 Night`: `22:00–06:00` (crosses midnight — eligible for Night Allowance)
+  - `S4 General`: `09:00–17:00`
+- **Optional Self-Marked Attendance:** Employees mark `PRESENT` for today or up to 4 days back (no future dates, auto-copied shift times, no admin approval). Admins can mark attendance for any date inside Django Admin without manual in/out entry.
+- **Night Shift Allowance (`S3 Night`):** Employees who work `S3 Night` become eligible to apply (single or bulk) for Night Allowance; Admins review, approve/reject with remarks.
+- **Holiday Calendar & Compensatory Leave (CR):** Admin uploads 1-year holiday PDF and confirms holiday dates. Working on a holiday unlocks CR application (`PENDING → CREDITED → REDEEMED / REJECTED`) and 1-day CR Redemption.
+- **Leave Requests:** Single-day or multi-day `CL`, `Paid Leave`, or `Medical Leave` with live day calculation and Admin approval.
+- **Interactive Monthly Calendar (`/calendar/`):** Employee personal calendar + Admin Team Overview across all employees with Shift filter and clickable Day Details roster.
+- **Separate Reports & Exports (`/admin-portal/exports/`):** Filter by Employee, Shift, Status, Leave Type, and Date Range; view paginated tables and download complete or per-section **PDF** and **Excel (`.xlsx`)** reports (All-Employee Consolidated Summary, Attendance & Shift, CR Requests, CR Redemptions, Leave Requests, Night Allowances).
+- **Modernized Django Admin (`/django-admin/`):** 100% offline enterprise theme, live 3×2 KPI Control Center, Light/Dark mode, colored badges, and transactional bulk actions.
+- **Guided User-Friendly UX:** Live sidebar pending/eligibility badges, `? Quick Help` glossary modal, clickable shift cards, and destructive action confirmation prompts.
 
 ---
 
-## Local Server Setup
-
-### 1. Create Virtual Environment & Install Dependencies
+## Local Development Setup
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
-
-### 2. Optional Environment Configuration (`.env`)
-Defaults work out of the box for local development. To customize secret key, allowed hosts (for LAN access), timezone, or SQLite file path, copy `.env.example` to `.env`:
-```powershell
-Copy-Item .env.example .env
-```
-Key variables:
-- `DJANGO_SECRET_KEY`: set a long random secret on your local server.
-- `DJANGO_DEBUG`: `True` for local dev (`False` when serving behind a production WSGI server).
-- `DJANGO_ALLOWED_HOSTS`: comma-separated hostnames/IPs (e.g., `localhost,127.0.0.1,192.168.1.50`).
-- `DJANGO_TIME_ZONE`: defaults to `Asia/Kolkata`.
-- `SQLITE_DB_PATH`: optional custom path for the SQLite file (defaults to `db.sqlite3` in the project root).
-- `MAX_HOLIDAY_PDF_MB`: max upload size for holiday PDFs (default `10`).
-
-### 3. Run Migrations (Seeds S1–S4 Shifts Automatically)
-```powershell
 python manage.py migrate
-```
-Running `migrate` creates `db.sqlite3`, applies all tables/constraints, and automatically runs `portal/migrations/0002_seed_shifts.py` to seed the 4 predefined shifts (`S1`–`S4`). No sample employee accounts are created.
-
-### 4. Create Initial Admin & Start the Local Server
-Create your initial Admin account (`createsuperuser` automatically sets `role = ADMIN`):
-```powershell
 python manage.py createsuperuser
-```
-Start on localhost only:
-```powershell
 python manage.py runserver 127.0.0.1:8000
 ```
-Or bind to your local network (after adding your server's LAN IP to `DJANGO_ALLOWED_HOSTS` in `.env`):
-```powershell
-python manage.py runserver 0.0.0.0:8000
-```
-- Portal login: `http://127.0.0.1:8000/login/`
-- Django Admin (create additional `ADMIN` or `EMPLOYEE` users, deactivate departed users via `is_active = False`): `http://127.0.0.1:8000/django-admin/`
-
-### Backups
-Back up `db.sqlite3` (or your configured `SQLITE_DB_PATH`) periodically on your local server. `db.sqlite3` is excluded from git via `.gitignore`.
 
 ---
 
-## Running Automated Tests
-Django automatically runs tests against an isolated in-memory SQLite database without touching `db.sqlite3`:
+## Production Deployment
+
+### 1. Configure `.env`
+Copy `.env.example` to `.env` and set production values:
+```powershell
+Copy-Item .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(50))"
+```
+Set:
+- `DJANGO_DEBUG=False`
+- `DJANGO_SECRET_KEY=<generated-50+-char-key>`
+- `DJANGO_ALLOWED_HOSTS=your-domain-or-lan-ip`
+- `DJANGO_CSRF_TRUSTED_ORIGINS=https://your-domain` (or `http://your-lan-ip:8000` for HTTP-only LAN)
+- `DJANGO_USE_HTTPS=True` (set `False` only on HTTP-only internal LAN)
+- `DB_ENGINE=sqlite` (WAL mode enabled automatically) **or** `DB_ENGINE=oracle` with `ORACLE_USER`, `ORACLE_PASSWORD`, `ORACLE_DSN`, and wallet paths (`pip install oracledb`).
+
+### 2. Migrate, Collect Static Files & Verify Deployment Security
+```powershell
+python manage.py migrate
+python manage.py collectstatic --noinput
+python manage.py createsuperuser
+python manage.py check --deploy
+```
+
+### 3. Start Production WSGI Server
+- **Windows Server (Waitress):**
+  ```powershell
+  .\.venv\Scripts\python.exe run_production.py
+  ```
+- **Linux Server (Gunicorn):**
+  ```bash
+  pip install gunicorn
+  gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 4
+  ```
+
+### Backups & Logs
+- Application logs rotate automatically at `logs/portal.log` (5 MB × 5 backups).
+- For SQLite deployments, back up `db.sqlite3` periodically (e.g., via SQLite `.backup` command).
+
+---
+
+## Automated Verification
 ```powershell
 python manage.py check
 python manage.py makemigrations --check --dry-run

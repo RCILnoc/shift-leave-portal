@@ -132,7 +132,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for cr in all_crs %}
+                        {% for cr in all_crs_page %}
                             <tr>
                                 <td><strong>{{ cr.employee.username }}</strong></td>
                                 <td class="nowrap">{{ cr.holiday_date|date:"Y-m-d" }}</td>
@@ -148,6 +148,7 @@
                     </tbody>
                 </table>
             </div>
+            {% include "portal/partials/pagination.html" with page_obj=all_crs_page base_query=page_query %}
         {% else %}
             <div class="empty-state-box">
                 <span>{% if has_filters %}No CR requests match your current filter.{% else %}No CR requests found.{% endif %}</span>

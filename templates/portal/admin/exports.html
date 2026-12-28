@@ -155,7 +155,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for att in attendances %}
+                        {% for att in attendances_page %}
                             <tr>
                                 <td><strong>{{ att.employee.username }}</strong></td>
                                 <td class="nowrap">{{ att.att_date|date:"Y-m-d" }}</td>
@@ -170,6 +170,7 @@
                     </tbody>
                 </table>
             </div>
+            {% include "portal/partials/pagination.html" with page_obj=attendances_page base_query=attendances_page_query param_name="att_page" anchor="sec-attendance" %}
         {% else %}
             <p class="empty-state">No attendance records found.</p>
         {% endif %}
@@ -205,7 +206,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for cr in cr_requests %}
+                        {% for cr in cr_requests_page %}
                             <tr>
                                 <td><strong>{{ cr.employee.username }}</strong></td>
                                 <td class="nowrap">{{ cr.holiday_date|date:"Y-m-d" }}</td>
@@ -221,6 +222,7 @@
                     </tbody>
                 </table>
             </div>
+            {% include "portal/partials/pagination.html" with page_obj=cr_requests_page base_query=cr_requests_page_query param_name="cr_page" anchor="sec-cr-requests" %}
         {% else %}
             <p class="empty-state">No CR requests found.</p>
         {% endif %}
@@ -255,7 +257,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for item in cr_redemptions %}
+                        {% for item in cr_redemptions_page %}
                             <tr>
                                 <td><strong>{{ item.employee.username }}</strong></td>
                                 <td class="nowrap">{{ item.redeem_month }}</td>
@@ -270,6 +272,7 @@
                     </tbody>
                 </table>
             </div>
+            {% include "portal/partials/pagination.html" with page_obj=cr_redemptions_page base_query=cr_redemptions_page_query param_name="red_page" anchor="sec-cr-redemptions" %}
         {% else %}
             <p class="empty-state">No CR redemptions found.</p>
         {% endif %}
@@ -304,7 +307,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for leave in leave_requests %}
+                        {% for leave in leave_requests_page %}
                             <tr>
                                 <td><strong>{{ leave.employee.username }}</strong></td>
                                 <td>{{ leave.get_leave_type_display }}</td>
@@ -319,6 +322,7 @@
                     </tbody>
                 </table>
             </div>
+            {% include "portal/partials/pagination.html" with page_obj=leave_requests_page base_query=leave_requests_page_query param_name="lv_page" anchor="sec-leave" %}
         {% else %}
             <p class="empty-state">No leave requests found.</p>
         {% endif %}
@@ -352,7 +356,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for na in night_allowances %}
+                        {% for na in night_allowances_page %}
                             <tr>
                                 <td><strong>{{ na.employee.username }}</strong></td>
                                 <td class="nowrap">{{ na.night_date|date:"Y-m-d" }}</td>
@@ -366,6 +370,7 @@
                     </tbody>
                 </table>
             </div>
+            {% include "portal/partials/pagination.html" with page_obj=night_allowances_page base_query=night_allowances_page_query param_name="na_page" anchor="sec-night-allowance" %}
         {% else %}
             <p class="empty-state">No Night Allowance requests found.</p>
         {% endif %}

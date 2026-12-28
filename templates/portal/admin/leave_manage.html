@@ -129,7 +129,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for leave in all_leaves %}
+                        {% for leave in all_leaves_page %}
                             <tr>
                                 <td><strong>{{ leave.employee.username }}</strong></td>
                                 <td>{{ leave.get_leave_type_display }}</td>
@@ -144,6 +144,7 @@
                     </tbody>
                 </table>
             </div>
+            {% include "portal/partials/pagination.html" with page_obj=all_leaves_page base_query=page_query %}
         {% else %}
             <div class="empty-state-box">
                 <span>{% if has_filters %}No leave requests match your current filter.{% else %}No leave requests found.{% endif %}</span>

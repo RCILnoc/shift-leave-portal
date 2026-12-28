@@ -6,7 +6,13 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import admin_required
 
-from .filters import month_date_bounds, parse_int, parse_iso_date, parse_month_str
+from .filters import (
+    month_date_bounds,
+    paginate_queryset,
+    parse_int,
+    parse_iso_date,
+    parse_month_str,
+)
 from .forms import AdminDecisionForm, HolidayFileUploadForm, HolidayForm
 from .models import (
     CRRedemption,
@@ -83,12 +89,15 @@ def admin_cr_manage(request):
     employees = User.objects.filter(role=User.Role.EMPLOYEE).order_by("username")
     shifts = Shift.objects.all()
     has_filters = any([emp_id, shift_id, selected_status, selected_month, from_date, to_date])
+    all_crs_page, page_query = paginate_queryset(request, all_crs, param_name="page", per_page=50)
     return render(
         request,
         "portal/admin/cr_manage.html",
         {
             "pending_crs": pending_crs,
             "all_crs": all_crs,
+            "all_crs_page": all_crs_page,
+            "page_query": page_query,
             "employees": employees,
             "shifts": shifts,
             "status_choices": CRRequest.Status.choices,
@@ -161,12 +170,17 @@ def admin_cr_redemption_manage(request):
 
     employees = User.objects.filter(role=User.Role.EMPLOYEE).order_by("username")
     has_filters = any([emp_id, selected_status, selected_month, from_date, to_date])
+    all_redemptions_page, page_query = paginate_queryset(
+        request, all_redemptions, param_name="page", per_page=50
+    )
     return render(
         request,
         "portal/admin/cr_redemption_manage.html",
         {
             "pending_redemptions": pending_redemptions,
             "all_redemptions": all_redemptions,
+            "all_redemptions_page": all_redemptions_page,
+            "page_query": page_query,
             "employees": employees,
             "status_choices": CRRedemption.Status.choices,
             "selected_employee": str(emp_id) if emp_id else "",
@@ -239,12 +253,17 @@ def admin_leave_manage(request):
 
     employees = User.objects.filter(role=User.Role.EMPLOYEE).order_by("username")
     has_filters = any([emp_id, selected_leave_type, selected_status, from_date, to_date])
+    all_leaves_page, page_query = paginate_queryset(
+        request, all_leaves, param_name="page", per_page=50
+    )
     return render(
         request,
         "portal/admin/leave_manage.html",
         {
             "pending_leaves": pending_leaves,
             "all_leaves": all_leaves,
+            "all_leaves_page": all_leaves_page,
+            "page_query": page_query,
             "employees": employees,
             "leave_type_choices": LeaveRequest.LeaveType.choices,
             "status_choices": LeaveRequest.Status.choices,
@@ -388,12 +407,17 @@ def admin_night_allowance_manage(request):
 
     employees = User.objects.filter(role=User.Role.EMPLOYEE).order_by("username")
     has_filters = any([emp_id, selected_status, selected_month, from_date, to_date])
+    all_na_page, page_query = paginate_queryset(
+        request, all_night_allowances, param_name="page", per_page=50
+    )
     return render(
         request,
         "portal/admin/night_allowance_manage.html",
         {
             "pending_night_allowances": pending_night_allowances,
             "all_night_allowances": all_night_allowances,
+            "all_night_allowances_page": all_na_page,
+            "page_query": page_query,
             "employees": employees,
             "status_choices": NightAllowanceRequest.Status.choices,
             "selected_employee": str(emp_id) if emp_id else "",

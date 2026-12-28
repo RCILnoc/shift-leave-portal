@@ -141,7 +141,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for u in users %}
+                        {% for u in users_page %}
                             <tr>
                                 <td class="nowrap">
                                     <strong>{{ u.username }}</strong>
@@ -181,6 +181,7 @@
                     </tbody>
                 </table>
             </div>
+            {% include "portal/partials/pagination.html" with page_obj=users_page base_query=page_query %}
         {% else %}
             <div class="empty-state-box">
                 <span>{% if has_filters %}No users match your current filter.{% else %}No users found.{% endif %}</span>

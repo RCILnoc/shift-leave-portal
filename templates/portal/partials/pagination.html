@@ -1,0 +1,16 @@
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="pagination-bar" role="navigation" aria-label="Pagination">
+    <span class="pagination-info">
+        Showing {{ page_obj.start_index }}&ndash;{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+        (Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }})
+    </span>
+    <div class="btn-group">
+        {% if page_obj.has_previous %}
+            <a href="?{% if base_query %}{{ base_query }}&amp;{% endif %}{{ param_name|default:'page' }}={{ page_obj.previous_page_number }}{% if anchor %}#{{ anchor }}{% endif %}" class="btn btn-secondary btn-sm">&larr; Previous</a>
+        {% endif %}
+        {% if page_obj.has_next %}
+            <a href="?{% if base_query %}{{ base_query }}&amp;{% endif %}{{ param_name|default:'page' }}={{ page_obj.next_page_number }}{% if anchor %}#{{ anchor }}{% endif %}" class="btn btn-secondary btn-sm">Next &rarr;</a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}

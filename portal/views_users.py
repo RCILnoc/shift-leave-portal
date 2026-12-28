@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import admin_required
 
+from .filters import paginate_queryset
 from .forms import AdminPasswordResetForm, AdminUserCreateForm, AdminUserEditForm
 
 User = get_user_model()
@@ -57,9 +58,12 @@ def admin_users_manage(request):
     else:
         selected_active = ""
 
+    users_page, page_query = paginate_queryset(request, users, param_name="page", per_page=50)
     context = {
         "form": form,
         "users": users,
+        "users_page": users_page,
+        "page_query": page_query,
         "total_users": all_users_qs.count(),
         "active_admins": User.objects.filter(role=User.Role.ADMIN, is_active=True).count(),
         "active_employees": User.objects.filter(role=User.Role.EMPLOYEE, is_active=True).count(),

@@ -11,6 +11,7 @@ from .exports import (
     generate_export_pdf,
     get_filtered_export_data,
 )
+from .filters import paginate_queryset
 from .forms import ExportFilterForm
 from .models import (
     Attendance,
@@ -70,6 +71,12 @@ def admin_exports(request):
             "employee_summary_totals": {},
         }
 
+    att_page, att_q = paginate_queryset(request, data["attendances"], param_name="att_page", per_page=50)
+    cr_page, cr_q = paginate_queryset(request, data["cr_requests"], param_name="cr_page", per_page=50)
+    red_page, red_q = paginate_queryset(request, data["cr_redemptions"], param_name="red_page", per_page=50)
+    lv_page, lv_q = paginate_queryset(request, data["leave_requests"], param_name="lv_page", per_page=50)
+    na_page, na_q = paginate_queryset(request, data["night_allowances"], param_name="na_page", per_page=50)
+
     return render(
         request,
         "portal/admin/exports.html",
@@ -83,6 +90,16 @@ def admin_exports(request):
             "cr_redemptions": data["cr_redemptions"],
             "leave_requests": data["leave_requests"],
             "night_allowances": data["night_allowances"],
+            "attendances_page": att_page,
+            "attendances_page_query": att_q,
+            "cr_requests_page": cr_page,
+            "cr_requests_page_query": cr_q,
+            "cr_redemptions_page": red_page,
+            "cr_redemptions_page_query": red_q,
+            "leave_requests_page": lv_page,
+            "leave_requests_page_query": lv_q,
+            "night_allowances_page": na_page,
+            "night_allowances_page_query": na_q,
         },
     )
 

@@ -86,6 +86,10 @@ class Attendance(models.Model):
                 name="uq_att_emp_date",
             ),
         ]
+        indexes = [
+            models.Index(fields=["att_date"], name="idx_att_date"),
+            models.Index(fields=["shift", "att_date"], name="idx_att_shift_date"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.employee} - {self.att_date} ({self.shift.shift_code})"
@@ -153,6 +157,10 @@ class CRRequest(models.Model):
                 fields=["employee", "holiday_date"],
                 name="uq_cr_emp_hol_date",
             ),
+        ]
+        indexes = [
+            models.Index(fields=["status"], name="idx_cr_status"),
+            models.Index(fields=["holiday_month"], name="idx_cr_month"),
         ]
 
     def __str__(self) -> str:
@@ -228,6 +236,10 @@ class CRRedemption(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["status"], name="idx_crred_status"),
+            models.Index(fields=["redeem_month"], name="idx_crred_month"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.employee} - Redeem {self.redeem_month} on {self.from_date} ({self.status})"
@@ -324,6 +336,10 @@ class LeaveRequest(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["status"], name="idx_lv_status"),
+            models.Index(fields=["from_date"], name="idx_lv_from_date"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.employee} - {self.get_leave_type_display()} ({self.from_date} to {self.to_date})"
@@ -393,6 +409,11 @@ class NightAllowanceRequest(models.Model):
                 fields=["employee", "night_date"],
                 name="uq_na_emp_date",
             ),
+        ]
+        indexes = [
+            models.Index(fields=["status"], name="idx_na_status"),
+            models.Index(fields=["night_month"], name="idx_na_month"),
+            models.Index(fields=["night_date"], name="idx_na_date"),
         ]
 
     def __str__(self) -> str:
