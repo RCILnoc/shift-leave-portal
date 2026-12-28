@@ -9,7 +9,8 @@
     <link rel="stylesheet" href="{% static 'portal/css/login.css' %}">
 </head>
 <body class="login-page">
-    <canvas id="network-bg" aria-hidden="true"></canvas>
+    <div class="beach-backdrop" aria-hidden="true"></div>
+    <div class="beach-scrim" aria-hidden="true"></div>
 
     <main class="login-shell">
         <section class="login-card" aria-label="Sign in to IPMPL NOC AMS">
@@ -17,8 +18,8 @@
                 <div class="brand-badge">
                     <img src="{% static 'portal/img/railtel-logo.png' %}" alt="RailTel Logo">
                 </div>
-                <h1 class="login-title">IPMPL NOC AMS</h1>
-                <p class="login-subtitle">RailTel IPMPL NOC Attendance &amp; Shift Portal</p>
+                <h1 class="login-title">MPLS NOC AMS</h1>
+                <p class="login-subtitle">RailTel MPLS NOC Attendance &amp; Shift Portal</p>
                 <div class="noc-status-pill">
                     <span class="noc-status-dot" aria-hidden="true"></span>
                     <span>NOC LIVE</span>
@@ -129,6 +130,6 @@
         </section>
     </main>
 
-    <script src="{% static 'portal/js/network-bg.js' %}"></script>
+    <script src="{% static 'portal/js/login.js' %}"></script>
 </body>
 </html>
