@@ -595,6 +595,8 @@ a:hover {
 }
 
 .styled-form input[type="text"],
+.styled-form input[type="email"],
+.styled-form input[type="password"],
 .styled-form input[type="date"],
 .styled-form input[type="file"],
 .styled-form select,
@@ -820,19 +822,46 @@ table.data-table tbody tr:hover {
     white-space: nowrap;
 }
 
+.styled-form input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--navy-900);
+    vertical-align: middle;
+    margin-right: 6px;
+}
+
+.form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.form-grid-2 p {
+    margin: 0;
+}
+
 .badge-present,
 .badge-approved,
-.badge-redeemed {
+.badge-redeemed,
+.badge-active {
     background: var(--emerald-bg);
     color: var(--emerald-text);
     border-color: var(--emerald-border);
 }
 
 .badge-credited,
-.badge-info {
+.badge-info,
+.badge-admin {
     background: var(--blue-bg);
     color: var(--blue-text);
     border-color: var(--blue-border);
+}
+
+.badge-employee {
+    background: #f1f5f9;
+    color: #334155;
+    border-color: #cbd5e1;
 }
 
 .badge-pending {
@@ -841,7 +870,8 @@ table.data-table tbody tr:hover {
     border-color: var(--amber-border);
 }
 
-.badge-rejected {
+.badge-rejected,
+.badge-inactive {
     background: var(--red-bg);
     color: var(--red-text);
     border-color: var(--red-border);

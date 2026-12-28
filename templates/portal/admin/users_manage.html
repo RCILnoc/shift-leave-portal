@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Admin — User Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card accent-blue">
+        <span class="stat-label">Total Users</span>
+        <span class="stat-value">{{ total_users }}</span>
+    </div>
+    <div class="stat-card accent-cyan">
+        <span class="stat-label">Active Admins</span>
+        <span class="stat-value">{{ active_admins }}</span>
+    </div>
+    <div class="stat-card accent-emerald">
+        <span class="stat-label">Active Employees</span>
+        <span class="stat-value">{{ active_employees }}</span>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Create New User Account</h3>
+            <p class="card-subtitle">Provision Admin or Employee accounts (passwords are stored securely with PBKDF2 hashing)</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="post" class="styled-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                {{ form.non_field_errors }}
+            {% endif %}
+            <div class="form-grid-2">
+                <div>
+                    <p>
+                        <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                        {{ form.username }}
+                        {{ form.username.errors }}
+                    </p>
+                </div>
+                <div>
+                    <p>
+                        <label for="{{ form.role.id_for_label }}">{{ form.role.label }}</label>
+                        {{ form.role }}
+                        {{ form.role.errors }}
+                    </p>
+                </div>
+                <div>
+                    <p>
+                        <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+                        {{ form.first_name }}
+                        {{ form.first_name.errors }}
+                    </p>
+                </div>
+                <div>
+                    <p>
+                        <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+                        {{ form.last_name }}
+                        {{ form.last_name.errors }}
+                    </p>
+                </div>
+                <div>
+                    <p>
+                        <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                        {{ form.email }}
+                        {{ form.email.errors }}
+                    </p>
+                </div>
+                <div></div>
+                <div>
+                    <p>
+                        <label for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+                        {{ form.password1 }}
+                        {{ form.password1.errors }}
+                    </p>
+                </div>
+                <div>
+                    <p>
+                        <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+                        {{ form.password2 }}
+                        {{ form.password2.errors }}
+                    </p>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Create User</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>All System Users</h3>
+            <p class="card-subtitle">Edit details, reset passwords, or deactivate departed users (historical records are always preserved)</p>
+        </div>
+    </div>
+    <div class="card-body no-pad">
+        {% if users %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Last Login</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                            <tr>
+                                <td class="nowrap">
+                                    <strong>{{ u.username }}</strong>
+                                    {% if u.pk == request.user.pk %}
+                                        <span class="badge badge-info">You</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ u.get_full_name|default:"-" }}</td>
+                                <td>{{ u.email|default:"-" }}</td>
+                                <td><span class="badge badge-{{ u.role|lower }}">{{ u.get_role_display }}</span></td>
+                                <td>
+                                    {% if u.is_active %}
+                                        <span class="badge badge-active">Active</span>
+                                    {% else %}
+                                        <span class="badge badge-inactive">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td class="nowrap">{% if u.last_login %}{{ u.last_login|date:"Y-m-d H:i" }}{% else %}Never{% endif %}</td>
+                                <td class="nowrap">
+                                    <div class="btn-group">
+                                        <a href="{% url 'portal:admin_user_edit' u.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                                        <a href="{% url 'portal:admin_user_password' u.pk %}" class="btn btn-secondary btn-sm">Reset Password</a>
+                                        {% if u.pk != request.user.pk %}
+                                            <form method="post" action="{% url 'portal:admin_user_toggle_active' u.pk %}" style="display:inline;">
+                                                {% csrf_token %}
+                                                {% if u.is_active %}
+                                                    <button type="submit" class="btn btn-danger btn-sm">Deactivate</button>
+                                                {% else %}
+                                                    <button type="submit" class="btn btn-success btn-sm">Activate</button>
+                                                {% endif %}
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No users found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

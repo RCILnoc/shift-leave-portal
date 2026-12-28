@@ -5,6 +5,7 @@ from datetime import date
 from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
 from .models import (
@@ -286,4 +287,97 @@ class ExportFilterForm(forms.Form):
         to_date = cleaned.get("to_date")
         if from_date and to_date and to_date < from_date:
             self.add_error("to_date", "To Date cannot be earlier than From Date.")
+        return cleaned
+
+
+class AdminUserCreateForm(forms.Form):
+    username = forms.CharField(label="Username", max_length=150)
+    role = forms.ChoiceField(
+        label="Role",
+        choices=User.Role.choices,
+        initial=User.Role.EMPLOYEE,
+    )
+    first_name = forms.CharField(label="First Name", max_length=150, required=False)
+    last_name = forms.CharField(label="Last Name", max_length=150, required=False)
+    email = forms.EmailField(label="Email", required=False)
+    password1 = forms.CharField(label="Password", widget=forms.PasswordInput)
+    password2 = forms.CharField(label="Confirm Password", widget=forms.PasswordInput)
+
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip()
+        if not username:
+            raise ValidationError("Username is required.")
+        if User.objects.filter(username__iexact=username).exists():
+            raise ValidationError("A user with this username already exists.")
+        return username
+
+    def clean(self):
+        cleaned = super().clean()
+        password1 = cleaned.get("password1")
+        password2 = cleaned.get("password2")
+        if password1 and password2 and password1 != password2:
+            self.add_error("password2", "Passwords do not match.")
+        elif password1:
+            try:
+                validate_password(password1)
+            except ValidationError as exc:
+                self.add_error("password1", exc)
+        return cleaned
+
+
+class AdminUserEditForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ["first_name", "last_name", "email", "role", "is_active"]
+
+    def __init__(self, *args, acting_user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.acting_user = acting_user
+
+    def clean(self):
+        cleaned = super().clean()
+        role = cleaned.get("role")
+        is_active = cleaned.get("is_active")
+
+        if self.acting_user and self.instance.pk == self.acting_user.pk:
+            if not is_active:
+                self.add_error("is_active", "You cannot deactivate your own account.")
+            if role != User.Role.ADMIN:
+                self.add_error("role", "You cannot remove your own Admin role.")
+
+        was_active_admin = (
+            self.instance.role == User.Role.ADMIN and self.instance.is_active
+        )
+        will_be_active_admin = role == User.Role.ADMIN and bool(is_active)
+        if was_active_admin and not will_be_active_admin:
+            other_active_admin = (
+                User.objects.filter(role=User.Role.ADMIN, is_active=True)
+                .exclude(pk=self.instance.pk)
+                .exists()
+            )
+            if not other_active_admin:
+                raise ValidationError("At least one active Admin account must remain.")
+
+        return cleaned
+
+
+class AdminPasswordResetForm(forms.Form):
+    new_password1 = forms.CharField(label="New Password", widget=forms.PasswordInput)
+    new_password2 = forms.CharField(label="Confirm New Password", widget=forms.PasswordInput)
+
+    def __init__(self, *args, target_user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.target_user = target_user
+
+    def clean(self):
+        cleaned = super().clean()
+        p1 = cleaned.get("new_password1")
+        p2 = cleaned.get("new_password2")
+        if p1 and p2 and p1 != p2:
+            self.add_error("new_password2", "Passwords do not match.")
+        elif p1:
+            try:
+                validate_password(p1, user=self.target_user)
+            except ValidationError as exc:
+                self.add_error("new_password1", exc)
         return cleaned

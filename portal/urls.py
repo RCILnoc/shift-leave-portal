@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views_admin, views_employee, views_exports, views_holidays
+from . import views_admin, views_employee, views_exports, views_holidays, views_users
 
 app_name = "portal"
 
@@ -49,5 +49,17 @@ urlpatterns = [
         "admin-portal/exports/download/<str:section>/<str:fmt>/",
         views_exports.admin_export_download,
         name="admin_export_download",
+    ),
+    path("admin-portal/users/", views_users.admin_users_manage, name="admin_users_manage"),
+    path("admin-portal/users/<int:pk>/edit/", views_users.admin_user_edit, name="admin_user_edit"),
+    path(
+        "admin-portal/users/<int:pk>/password/",
+        views_users.admin_user_password,
+        name="admin_user_password",
+    ),
+    path(
+        "admin-portal/users/<int:pk>/toggle-active/",
+        views_users.admin_user_toggle_active,
+        name="admin_user_toggle_active",
     ),
 ]
