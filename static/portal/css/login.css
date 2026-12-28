@@ -22,26 +22,25 @@ body.login-page {
     position: relative;
 }
 
-/* Macro optical-fiber wallpaper (pixel-locked to #network-anim canvas) */
+/* Macro optical-fiber wallpaper (static, no background animation) */
 .network-backdrop {
     position: fixed;
     inset: 0;
-    background: url("../img/login-network-bg.jpg?v=8") center center / cover no-repeat;
+    background: url("../img/login-network-bg.jpg?v=9") center center / cover no-repeat;
     z-index: 0;
     pointer-events: none;
 }
 
-/* Sapphire-cyan and warm-gold optical ambient glow matching Option 4 */
+/* Subtle static sapphire-cyan and warm-gold optical ambient glow */
 .network-glow {
     position: fixed;
     inset: 0;
     background:
-        radial-gradient(circle at 24% 68%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 76% 32%, rgba(251, 191, 36, 0.16) 0%, transparent 44%),
-        radial-gradient(circle at 55% 50%, rgba(37, 99, 235, 0.14) 0%, transparent 50%);
+        radial-gradient(circle at 24% 68%, rgba(56, 189, 248, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 76% 32%, rgba(251, 191, 36, 0.14) 0%, transparent 44%),
+        radial-gradient(circle at 55% 50%, rgba(37, 99, 235, 0.12) 0%, transparent 50%);
     z-index: 0;
     pointer-events: none;
-    animation: glowPulse 7s ease-in-out infinite alternate;
 }
 
 /* Balanced deep-navy vignette so the frosted-glass login card pops cleanly */
@@ -56,17 +55,6 @@ body.login-page {
     );
     z-index: 0;
     pointer-events: none;
-}
-
-/* Diagonal fiber pulses, depth-of-field bokeh & specular glints canvas */
-#network-anim {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-    pointer-events: none;
-    display: block;
 }
 
 /* Sleek floating top-right NOC LIVE status bar */
@@ -130,18 +118,6 @@ body.login-page {
     animation: cardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.login-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 90%;
-    height: 2.5px;
-    background: linear-gradient(90deg, transparent 0%, #38bdf8 45%, #fbbf24 70%, transparent 100%);
-    z-index: 3;
-    animation: cardFiberBeam 5.2s ease-in-out infinite;
-}
-
 .login-header {
     position: relative;
     background: linear-gradient(180deg, rgba(16, 42, 74, 0.92) 0%, rgba(11, 30, 54, 0.96) 100%);
@@ -164,7 +140,6 @@ body.login-page {
     box-shadow:
         0 8px 22px rgba(0, 0, 0, 0.30),
         0 0 0 3px rgba(56, 189, 248, 0.18);
-    animation: logoFloat 5s ease-in-out infinite;
 }
 
 .brand-badge img {
@@ -384,51 +359,6 @@ body.login-page {
     color: #0284c7;
 }
 
-@keyframes networkDrift {
-    0% {
-        transform: scale(1) translate3d(0, 0, 0);
-    }
-    100% {
-        transform: scale(1.055) translate3d(0, -0.8%, 0);
-    }
-}
-
-@keyframes glowPulse {
-    0% {
-        opacity: 0.72;
-    }
-    100% {
-        opacity: 1;
-    }
-}
-
-@keyframes waveRoll {
-    0% {
-        transform: translate3d(-3%, 2px, 0);
-    }
-    100% {
-        transform: translate3d(3%, -4px, 0);
-    }
-}
-
-@keyframes waveRollReverse {
-    0% {
-        transform: translate3d(3%, -2px, 0);
-    }
-    100% {
-        transform: translate3d(-3%, 4px, 0);
-    }
-}
-
-@keyframes logoFloat {
-    0%, 100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(-3px);
-    }
-}
-
 @keyframes cardEnter {
     from {
         opacity: 0;
@@ -482,20 +412,7 @@ body.login-page {
     }
 }
 
-@keyframes cardFiberBeam {
-    0% {
-        left: -100%;
-    }
-    55%, 100% {
-        left: 120%;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .network-backdrop,
-    .network-glow,
-    .login-card::before,
-    .brand-badge,
     .login-card,
     .field-stagger-1,
     .field-stagger-2,

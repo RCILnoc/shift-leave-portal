@@ -12,7 +12,7 @@ from .exports import (
     get_filtered_export_data,
 )
 from .forms import ExportFilterForm
-from .models import Attendance, CRRedemption, CRRequest, LeaveRequest
+from .models import Attendance, CRRedemption, CRRequest, LeaveRequest, NightAllowanceRequest
 
 
 def _format_filter_summary(employee, from_date, to_date) -> str:
@@ -43,6 +43,7 @@ def admin_exports(request):
             "cr_requests": CRRequest.objects.none(),
             "cr_redemptions": CRRedemption.objects.none(),
             "leave_requests": LeaveRequest.objects.none(),
+            "night_allowances": NightAllowanceRequest.objects.none(),
         }
 
     return render(
@@ -55,6 +56,7 @@ def admin_exports(request):
             "cr_requests": data["cr_requests"],
             "cr_redemptions": data["cr_redemptions"],
             "leave_requests": data["leave_requests"],
+            "night_allowances": data["night_allowances"],
         },
     )
 

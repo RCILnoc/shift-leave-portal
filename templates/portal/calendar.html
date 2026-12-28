@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if user.is_admin_role %}Shift &amp; Leave Calendar{% else %}My Calendar{% endif %}{% endblock %}
+{% block page_title %}{% if user.is_admin_role %}Shift, Leave &amp; Attendance Calendar{% else %}My Shift, Leave &amp; Attendance Calendar{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>
+                {{ month_name }}
+                {% if mode == "team" %}
+                    <span class="badge badge-info">Team Overview (All Employees)</span>
+                {% elif target_employee %}
+                    <span class="badge badge-employee">{{ target_employee.username }}</span>
+                {% endif %}
+            </h3>
+            <p class="card-subtitle">Click any date on the calendar to inspect shift timings, holidays, leaves, CRs, and night allowances</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'portal:calendar_view' %}?month={{ prev_month_value }}{% if user.is_admin_role and target_employee %}&employee={{ target_employee.pk }}{% endif %}" class="btn btn-secondary btn-sm">&larr; Prev</a>
+            <a href="{% url 'portal:calendar_view' %}?month={{ today_month_value }}{% if user.is_admin_role and target_employee %}&employee={{ target_employee.pk }}{% endif %}" class="btn btn-secondary btn-sm">Today</a>
+            <a href="{% url 'portal:calendar_view' %}?month={{ next_month_value }}{% if user.is_admin_role and target_employee %}&employee={{ target_employee.pk }}{% endif %}" class="btn btn-secondary btn-sm">Next &rarr;</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="get" class="styled-form filter-form calendar-toolbar">
+            <p>
+                <label for="cal_month">Month</label>
+                <input id="cal_month" type="month" name="month" value="{{ selected_month_value }}">
+            </p>
+            {% if user.is_admin_role %}
+                <p>
+                    <label for="cal_employee">Employee View</label>
+                    <select id="cal_employee" name="employee">
+                        <option value="">All Employees (Team Overview)</option>
+                        {% for emp in employees %}
+                            <option value="{{ emp.pk }}" {% if target_employee and target_employee.pk == emp.pk %}selected{% endif %}>{{ emp.username }}</option>
+                        {% endfor %}
+                    </select>
+                </p>
+            {% endif %}
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Load Calendar</button>
+                {% if user.is_admin_role and target_employee %}
+                    <a href="{% url 'portal:calendar_view' %}?month={{ selected_month_value }}" class="btn btn-secondary">All Employees</a>
+                {% endif %}
+            </div>
+        </form>
+
+        <div class="calendar-summary-strip">
+            <div class="cal-stat">
+                <span class="cal-stat-label">{% if mode == "team" %}Total Attendances{% else %}Days Present{% endif %}</span>
+                <span class="cal-stat-value">{{ summary.present }}</span>
+            </div>
+            <div class="cal-stat">
+                <span class="cal-stat-label">S3 Night Shifts</span>
+                <span class="cal-stat-value cal-text-night">{{ summary.night }}</span>
+            </div>
+            <div class="cal-stat">
+                <span class="cal-stat-label">Night Allowances</span>
+                <span class="cal-stat-value">{{ summary.night_allowances }} <small>({{ summary.night_allowances_pending }} pending)</small></span>
+            </div>
+            <div class="cal-stat">
+                <span class="cal-stat-label">Holidays</span>
+                <span class="cal-stat-value cal-text-holiday">{{ summary.holidays }}</span>
+            </div>
+            <div class="cal-stat">
+                <span class="cal-stat-label">Leave Days</span>
+                <span class="cal-stat-value">{{ summary.leaves }}</span>
+            </div>
+            <div class="cal-stat">
+                <span class="cal-stat-label">CR Requests</span>
+                <span class="cal-stat-value">{{ summary.crs }}</span>
+            </div>
+        </div>
+
+        <div class="calendar-legend" aria-label="Calendar legend">
+            <span class="legend-item"><span class="cal-pill pill-shift">S1/S2/S4</span> Day Shift</span>
+            <span class="legend-item"><span class="cal-pill pill-night">S3 Night</span> Night Shift</span>
+            <span class="legend-item"><span class="cal-pill pill-na">NA</span> Night Allowance</span>
+            <span class="legend-item"><span class="cal-pill pill-holiday">Holiday</span> Declared Holiday</span>
+            <span class="legend-item"><span class="cal-pill pill-leave">Leave</span> Leave</span>
+            <span class="legend-item"><span class="cal-pill pill-cr">CR</span> Comp-Off</span>
+        </div>
+
+        <div
+            id="portal-calendar"
+            class="calendar-grid-wrap"
+            data-details-url="{% url 'portal:calendar_day_details' %}"
+            data-employee-id="{% if user.is_admin_role and target_employee %}{{ target_employee.pk }}{% endif %}"
+            data-default-date="{{ default_selected_date }}"
+        >
+            <div class="calendar-grid calendar-weekdays">
+                {% for wd in weekday_headers %}
+                    <div class="calendar-weekday">{{ wd }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="calendar-grid calendar-days">
+                {% for week in weeks %}
+                    {% for cell in week %}
+                        <button
+                            type="button"
+                            class="calendar-cell {% if not cell.in_month %}is-outside{% endif %} {% if cell.is_today %}is-today{% endif %} {% if cell.holiday %}is-holiday{% endif %}"
+                            data-date="{{ cell.iso }}"
+                            {% if not cell.in_month %}disabled aria-disabled="true"{% endif %}
+                        >
+                            <div class="cal-cell-top">
+                                <span class="cal-day-num">{{ cell.day }}</span>
+                                {% if cell.is_today %}
+                                    <span class="cal-today-tag">Today</span>
+                                {% endif %}
+                            </div>
+
+                            {% if cell.in_month %}
+                                <div class="cal-cell-events">
+                                    {% if cell.holiday %}
+                                        <span class="cal-pill pill-holiday" title="{{ cell.holiday.holiday_name }}">{{ cell.holiday.holiday_name|truncatechars:18 }}</span>
+                                    {% endif %}
+
+                                    {% if mode == "employee" %}
+                                        {% if cell.attendance %}
+                                            {% if cell.is_night %}
+                                                <span class="cal-pill pill-night">{{ cell.attendance.shift.shift_code }} Night</span>
+                                            {% else %}
+                                                <span class="cal-pill pill-shift">{{ cell.attendance.shift.shift_code }} {{ cell.attendance.shift.shift_name }}</span>
+                                            {% endif %}
+                                        {% endif %}
+                                        {% if cell.night_allowance %}
+                                            <span class="cal-pill pill-na">NA: {{ cell.night_allowance.status }}</span>
+                                        {% elif cell.is_na_eligible %}
+                                            <span class="cal-pill pill-na-eligible">NA Eligible</span>
+                                        {% endif %}
+                                        {% if cell.cr_request %}
+                                            <span class="cal-pill pill-cr">CR: {{ cell.cr_request.status }}</span>
+                                        {% endif %}
+                                        {% if cell.cr_redemption %}
+                                            <span class="cal-pill pill-cr">CR Off: {{ cell.cr_redemption.status }}</span>
+                                        {% endif %}
+                                        {% for lv in cell.leaves %}
+                                            <span class="cal-pill pill-leave">{{ lv.get_leave_type_display }} ({{ lv.status }})</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        {% if cell.present_count %}
+                                            <span class="cal-pill pill-shift" title="{{ cell.shift_breakdown }}">Present: {{ cell.present_count }}</span>
+                                        {% endif %}
+                                        {% if cell.night_count %}
+                                            <span class="cal-pill pill-night">Night: {{ cell.night_count }}</span>
+                                        {% endif %}
+                                        {% if cell.na_pending_count %}
+                                            <span class="cal-pill pill-na">NA Pending: {{ cell.na_pending_count }}</span>
+                                        {% endif %}
+                                        {% if cell.leave_count %}
+                                            <span class="cal-pill pill-leave">Leave: {{ cell.leave_count }}</span>
+                                        {% endif %}
+                                        {% if cell.cr_count %}
+                                            <span class="cal-pill pill-cr">CR: {{ cell.cr_count }}</span>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </button>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" id="calendar-day-panel" aria-live="polite">
+    <div class="card-header">
+        <div>
+            <h3 id="day-detail-title">Selected Day Details</h3>
+            <p class="card-subtitle" id="day-detail-subtitle">Loading selected day...</p>
+        </div>
+        <div class="btn-group">
+            {% if user.is_employee_role %}
+                <a href="{% url 'portal:employee_attendance' %}" class="btn btn-primary btn-sm">Mark Present</a>
+                <a href="{% url 'portal:employee_night_allowance' %}" class="btn btn-secondary btn-sm">Night Allowance</a>
+                <a href="{% url 'portal:employee_leave' %}" class="btn btn-secondary btn-sm">Apply Leave</a>
+            {% else %}
+                <a href="{% url 'portal:admin_night_allowance_manage' %}" class="btn btn-secondary btn-sm">Night Allowances</a>
+                <a href="{% url 'portal:admin_exports' %}" class="btn btn-excel btn-sm">Reports / Exports</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card-body" id="day-detail-body">
+        <p class="empty-state">Select a day on the calendar to inspect records.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'portal/js/calendar.js' %}"></script>
+{% endblock %}

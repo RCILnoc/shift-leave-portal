@@ -7,6 +7,7 @@ from .models import (
     Holiday,
     HolidayFile,
     LeaveRequest,
+    NightAllowanceRequest,
     Shift,
 )
 
@@ -61,3 +62,9 @@ class CRRedemptionAdmin(admin.ModelAdmin):
 class LeaveRequestAdmin(admin.ModelAdmin):
     list_display = ("employee", "leave_type", "from_date", "to_date", "status", "decided_at")
     list_filter = ("status", "leave_type")
+
+
+@admin.register(NightAllowanceRequest)
+class NightAllowanceRequestAdmin(admin.ModelAdmin):
+    list_display = ("employee", "night_date", "night_month", "shift", "status", "decided_at")
+    list_filter = ("status", "night_month")

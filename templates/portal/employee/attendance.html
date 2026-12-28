@@ -24,6 +24,9 @@
                         <span class="shift-name">{{ shift.shift_name }}</span>
                     </div>
                     <div class="shift-time">{{ shift.in_time|time:"H:i" }} &ndash; {{ shift.out_time|time:"H:i" }}</div>
+                    {% if shift.shift_code == "S3" %}
+                        <div><span class="badge badge-night">Night Allowance Eligible</span></div>
+                    {% endif %}
                 </div>
             {% endfor %}
         </div>
@@ -50,7 +53,7 @@
     <div class="card-header">
         <div>
             <h3>My Attendance History</h3>
-            <p class="card-subtitle">Holiday attendance is automatically flagged for CR eligibility</p>
+            <p class="card-subtitle">Holiday attendance is flagged for CR; S3 Night shift attendance is flagged for Night Allowance</p>
         </div>
     </div>
     <div class="card-body no-pad">
@@ -65,7 +68,7 @@
                             <th>Out Time</th>
                             <th>Status</th>
                             <th>Marked At</th>
-                            <th>Holiday / CR Eligibility</th>
+                            <th>CR / Night Allowance Eligibility</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -85,7 +88,15 @@
                                         {% elif row.has_cr_request %}
                                             <span class="badge badge-approved">CR Applied</span>
                                         {% endif %}
-                                    {% else %}
+                                    {% endif %}
+                                    {% if row.is_night_shift %}
+                                        {% if row.is_night_allowance_eligible %}
+                                            <a href="{% url 'portal:employee_night_allowance' %}" class="badge badge-night">Eligible for Night Allowance (Apply)</a>
+                                        {% elif row.night_allowance_status %}
+                                            <span class="badge badge-{{ row.night_allowance_status|lower }}">Night Allowance: {{ row.night_allowance_status }}</span>
+                                        {% endif %}
+                                    {% endif %}
+                                    {% if not row.holiday_name and not row.is_night_shift %}
                                         -
                                     {% endif %}
                                 </td>

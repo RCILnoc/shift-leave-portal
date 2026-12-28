@@ -14,9 +14,15 @@ from portal.models import (
     Holiday,
     HolidayFile,
     LeaveRequest,
+    NightAllowanceRequest,
     Shift,
 )
-from portal.services import decide_cr_redemption, decide_cr_request, decide_leave_request
+from portal.services import (
+    decide_cr_redemption,
+    decide_cr_request,
+    decide_leave_request,
+    decide_night_allowance_request,
+)
 
 User = get_user_model()
 
@@ -77,6 +83,15 @@ class AdminExportsTests(TestCase):
         )
         decide_leave_request(lv.pk, "approve", "Enjoy leave")
 
+        # Night Allowance Request for bob (S3 Night on today)
+        na = NightAllowanceRequest.objects.create(
+            employee=self.emp2,
+            night_date=self.today,
+            night_month=self.today.strftime("%Y-%m"),
+            shift=self.s3,
+        )
+        decide_night_allowance_request(na.pk, "approve", "Night duty verified")
+
     def test_rbac_on_export_view_and_downloads(self):
         urls = [
             reverse("portal:admin_exports"),
@@ -84,6 +99,8 @@ class AdminExportsTests(TestCase):
             reverse("portal:admin_export_download", args=["attendance", "excel"]),
             reverse("portal:admin_export_download", args=["cr", "pdf"]),
             reverse("portal:admin_export_download", args=["leave", "excel"]),
+            reverse("portal:admin_export_download", args=["night_allowance", "pdf"]),
+            reverse("portal:admin_export_download", args=["night_allowance", "excel"]),
         ]
 
         # Anonymous redirects to login
@@ -111,6 +128,7 @@ class AdminExportsTests(TestCase):
         self.assertContains(resp, "Section 1: Attendance")
         self.assertContains(resp, "Section 2: Compensatory Leave")
         self.assertContains(resp, "Section 3: Leave Requests")
+        self.assertContains(resp, "Section 4: Night Allowance Requests")
         self.assertContains(resp, "alice")
         self.assertContains(resp, "bob")
 
@@ -121,6 +139,7 @@ class AdminExportsTests(TestCase):
         self.assertEqual(resp_alice.context["cr_requests"].count(), 1)
         self.assertEqual(resp_alice.context["cr_redemptions"].count(), 1)
         self.assertEqual(resp_alice.context["leave_requests"].count(), 0)
+        self.assertEqual(resp_alice.context["night_allowances"].count(), 0)
 
         # Invalid date range (to_date < from_date) shows form error
         bad_resp = self.client.get(
@@ -160,7 +179,7 @@ class AdminExportsTests(TestCase):
     def test_pdf_downloads_all_and_individual_sections_including_xml_chars_and_empty(self):
         self.client.login(username="admin_exp", password="Password123!")
 
-        for section in ("all", "attendance", "cr", "leave"):
+        for section in ("all", "attendance", "cr", "leave", "night_allowance"):
             resp = self.client.get(
                 reverse("portal:admin_export_download", args=[section, "pdf"])
             )
@@ -180,7 +199,7 @@ class AdminExportsTests(TestCase):
     def test_excel_downloads_sheets_data_filters_and_formula_neutralization(self):
         self.client.login(username="admin_exp", password="Password123!")
 
-        # All sections combined -> 4 sheets
+        # All sections combined -> 5 sheets
         resp_all = self.client.get(
             reverse("portal:admin_export_download", args=["all", "excel"])
         )
@@ -192,7 +211,13 @@ class AdminExportsTests(TestCase):
         wb_all = load_workbook(BytesIO(resp_all.content))
         self.assertEqual(
             wb_all.sheetnames,
-            ["Attendance_Shift", "CR_Requests", "CR_Redemptions", "Leave_Requests"],
+            [
+                "Attendance_Shift",
+                "CR_Requests",
+                "CR_Redemptions",
+                "Leave_Requests",
+                "Night_Allowances",
+            ],
         )
         # 1 header + 2 attendance rows
         self.assertEqual(wb_all["Attendance_Shift"].max_row, 3)
@@ -233,3 +258,15 @@ class AdminExportsTests(TestCase):
         self.assertEqual(wb_leave.sheetnames, ["Leave_Requests"])
         # alice has 0 leaves -> header row only
         self.assertEqual(wb_leave["Leave_Requests"].max_row, 1)
+
+        wb_na = load_workbook(
+            BytesIO(
+                self.client.get(
+                    reverse("portal:admin_export_download", args=["night_allowance", "excel"])
+                ).content
+            )
+        )
+        self.assertEqual(wb_na.sheetnames, ["Night_Allowances"])
+        self.assertEqual(wb_na["Night_Allowances"].max_row, 2)
+        self.assertEqual(wb_na["Night_Allowances"].cell(row=2, column=1).value, "bob")
+        self.assertEqual(wb_na["Night_Allowances"].cell(row=2, column=5).value, "APPROVED")

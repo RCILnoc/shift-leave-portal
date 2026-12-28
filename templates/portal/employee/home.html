@@ -25,6 +25,11 @@
         <span class="stat-value">{{ pending_leave_count }}</span>
         <a href="{% url 'portal:employee_leave' %}" class="stat-link">Manage Leave Requests &rarr;</a>
     </div>
+    <div class="stat-card accent-indigo">
+        <span class="stat-label">Night Allowances (Approved)</span>
+        <span class="stat-value">{{ approved_night_allowance_count }}</span>
+        <a href="{% url 'portal:employee_night_allowance' %}" class="stat-link">Night Allowance ({{ pending_night_allowance_count }} pending) &rarr;</a>
+    </div>
 </div>
 
 {% if eligible_holidays %}
@@ -44,16 +49,39 @@
     </div>
 {% endif %}
 
+{% if eligible_night_shifts %}
+    <div class="eligible-banner eligible-banner-night">
+        <h3>Eligible S3 Night Shifts for Night Allowance ({{ eligible_night_count }})</h3>
+        <ul class="eligible-list">
+            {% for item in eligible_night_shifts %}
+                <li>
+                    <span>
+                        <strong>{{ item.night_date|date:"Y-m-d" }}</strong> &mdash; {{ item.shift.shift_code }} {{ item.shift.shift_name }} ({{ item.shift.in_time|time:"H:i" }}&ndash;{{ item.shift.out_time|time:"H:i" }})
+                    </span>
+                    <a href="{% url 'portal:employee_night_allowance' %}" class="btn btn-primary btn-sm">Apply Night Allowance</a>
+                </li>
+            {% endfor %}
+        </ul>
+        {% if eligible_night_count > 5 %}
+            <p style="margin:10px 0 0; font-size:0.84rem;">
+                <a href="{% url 'portal:employee_night_allowance' %}">View all {{ eligible_night_count }} eligible night shifts &rarr;</a>
+            </p>
+        {% endif %}
+    </div>
+{% endif %}
+
 <div class="card">
     <div class="card-header">
         <div>
             <h3>Quick Actions</h3>
-            <p class="card-subtitle">Optional self-marked attendance, CR applications, leave requests, and holiday calendar</p>
+            <p class="card-subtitle">Optional self-marked attendance, calendar, night allowance, CR applications, and leave requests</p>
         </div>
     </div>
     <div class="card-body">
         <div class="btn-group">
             <a href="{% url 'portal:employee_attendance' %}" class="btn btn-primary">Mark Present</a>
+            <a href="{% url 'portal:calendar_view' %}" class="btn btn-secondary">View My Calendar</a>
+            <a href="{% url 'portal:employee_night_allowance' %}" class="btn btn-secondary">Night Allowance</a>
             <a href="{% url 'portal:employee_cr' %}" class="btn btn-secondary">Apply for CR</a>
             <a href="{% url 'portal:employee_cr_redeem' %}" class="btn btn-secondary">Redeem CR</a>
             <a href="{% url 'portal:employee_leave' %}" class="btn btn-secondary">Apply for Leave</a>

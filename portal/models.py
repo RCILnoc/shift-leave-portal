@@ -357,3 +357,80 @@ class LeaveRequest(models.Model):
                     raise ValidationError(
                         "Leave dates overlap an existing pending or redeemed CR redemption."
                     )
+
+
+class NightAllowanceRequest(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        APPROVED = "APPROVED", "Approved"
+        REJECTED = "REJECTED", "Rejected"
+
+    employee = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="night_allowance_requests",
+    )
+    night_date = models.DateField()
+    night_month = models.CharField(max_length=7)
+    shift = models.ForeignKey(
+        Shift,
+        on_delete=models.PROTECT,
+        related_name="night_allowance_requests",
+    )
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    admin_remark = models.TextField(blank=True, default="")
+    decided_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-night_date"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["employee", "night_date"],
+                name="uq_na_emp_date",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.employee} - Night Allowance {self.night_date} ({self.status})"
+
+    def clean_fields(self, exclude=None):
+        if self.night_date and not self.night_month:
+            self.night_month = self.night_date.strftime("%Y-%m")
+        super().clean_fields(exclude=exclude)
+
+    def clean(self):
+        super().clean()
+        if self.night_date:
+            expected_month = self.night_date.strftime("%Y-%m")
+            if self.night_month != expected_month:
+                raise ValidationError(
+                    {"night_month": f"Night month must match night date ({expected_month})."}
+                )
+
+        if self.shift_id and self.shift.shift_code != "S3":
+            raise ValidationError(
+                {"shift": "Night allowance is only applicable for Night shift (S3)."}
+            )
+
+        if self._state.adding and self.employee_id and self.night_date:
+            has_night_attendance = Attendance.objects.filter(
+                employee_id=self.employee_id,
+                att_date=self.night_date,
+                shift__shift_code="S3",
+                status=Attendance.Status.PRESENT,
+            ).exists()
+            if not has_night_attendance:
+                raise ValidationError(
+                    {
+                        "night_date": (
+                            "You must mark Present on Night shift (S3) for this date "
+                            "before applying for Night Allowance."
+                        )
+                    }
+                )
+

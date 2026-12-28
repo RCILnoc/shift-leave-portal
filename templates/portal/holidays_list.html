@@ -10,6 +10,7 @@
             <h3>Uploaded Holiday Calendar PDFs</h3>
             <p class="card-subtitle">Download the official 1-year company holiday calendar PDF</p>
         </div>
+        <a href="{% url 'portal:calendar_view' %}" class="btn btn-primary btn-sm">Open Monthly Calendar View</a>
     </div>
     <div class="card-body">
         {% if holiday_files %}

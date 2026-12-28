@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -6,13 +7,23 @@ from django.views.decorators.http import require_POST
 from accounts.decorators import admin_required
 
 from .forms import AdminDecisionForm, HolidayFileUploadForm, HolidayForm
-from .models import CRRedemption, CRRequest, Holiday, HolidayFile, LeaveRequest
+from .models import (
+    CRRedemption,
+    CRRequest,
+    Holiday,
+    HolidayFile,
+    LeaveRequest,
+    NightAllowanceRequest,
+)
 from .services import (
     decide_cr_redemption,
     decide_cr_request,
     decide_leave_request,
+    decide_night_allowance_request,
     delete_holiday_if_unused,
 )
+
+User = get_user_model()
 
 
 @admin_required
@@ -24,6 +35,9 @@ def admin_home(request):
         ).count(),
         "pending_leave_count": LeaveRequest.objects.filter(
             status=LeaveRequest.Status.PENDING
+        ).count(),
+        "pending_night_allowance_count": NightAllowanceRequest.objects.filter(
+            status=NightAllowanceRequest.Status.PENDING
         ).count(),
         "holiday_count": Holiday.objects.count(),
     }
@@ -212,3 +226,63 @@ def admin_holiday_delete(request, pk: int):
     else:
         messages.success(request, "Holiday deleted.")
     return redirect("portal:admin_holidays_manage")
+
+
+@admin_required
+def admin_night_allowance_manage(request):
+    pending_night_allowances = NightAllowanceRequest.objects.filter(
+        status=NightAllowanceRequest.Status.PENDING
+    ).select_related("employee", "shift")
+
+    all_night_allowances = NightAllowanceRequest.objects.select_related("employee", "shift")
+    selected_employee = (request.GET.get("employee") or "").strip()
+    selected_status = (request.GET.get("status") or "").strip()
+    selected_month = (request.GET.get("month") or "").strip()
+
+    if selected_employee.isdigit():
+        all_night_allowances = all_night_allowances.filter(employee_id=int(selected_employee))
+    if selected_status in NightAllowanceRequest.Status.values:
+        all_night_allowances = all_night_allowances.filter(status=selected_status)
+    if selected_month:
+        all_night_allowances = all_night_allowances.filter(night_month=selected_month)
+
+    employees = User.objects.filter(role=User.Role.EMPLOYEE).order_by("username")
+    return render(
+        request,
+        "portal/admin/night_allowance_manage.html",
+        {
+            "pending_night_allowances": pending_night_allowances,
+            "all_night_allowances": all_night_allowances,
+            "employees": employees,
+            "status_choices": NightAllowanceRequest.Status.choices,
+            "selected_employee": selected_employee,
+            "selected_status": selected_status,
+            "selected_month": selected_month,
+        },
+    )
+
+
+@admin_required
+@require_POST
+def admin_night_allowance_decide(request, pk: int):
+    get_object_or_404(NightAllowanceRequest, pk=pk)
+    form = AdminDecisionForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Invalid Night Allowance decision submission.")
+        return redirect("portal:admin_night_allowance_manage")
+
+    try:
+        req = decide_night_allowance_request(
+            request_id=pk,
+            action=form.cleaned_data["action"],
+            admin_remark=form.cleaned_data["admin_remark"],
+        )
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+    else:
+        messages.success(
+            request,
+            f"Night Allowance for {req.employee.username} ({req.night_date}) "
+            f"marked as {req.status}.",
+        )
+    return redirect("portal:admin_night_allowance_manage")

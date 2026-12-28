@@ -15,10 +15,12 @@ from .models import (
     CRRequest,
     Holiday,
     LeaveRequest,
+    NightAllowanceRequest,
     Shift,
 )
 
 User = get_user_model()
+NIGHT_SHIFT_CODE = "S3"
 
 
 def get_selectable_attendance_dates(today: date | None = None) -> list[date]:
@@ -219,6 +221,116 @@ def decide_leave_request(leave_id: int, action: str, admin_remark: str = "") -> 
         leave_request.decided_at = timezone.now()
         leave_request.save(update_fields=["status", "admin_remark", "decided_at"])
         return leave_request
+
+
+def get_eligible_night_shifts(employee) -> list[dict]:
+    existing_dates = set(
+        NightAllowanceRequest.objects.filter(employee=employee).values_list(
+            "night_date", flat=True
+        )
+    )
+    night_attendances = (
+        Attendance.objects.filter(
+            employee=employee,
+            shift__shift_code=NIGHT_SHIFT_CODE,
+            status=Attendance.Status.PRESENT,
+        )
+        .select_related("shift")
+        .order_by("-att_date")
+    )
+    eligible: list[dict] = []
+    for att in night_attendances:
+        if att.att_date not in existing_dates:
+            eligible.append(
+                {
+                    "attendance": att,
+                    "night_date": att.att_date,
+                    "night_month": att.att_date.strftime("%Y-%m"),
+                    "shift": att.shift,
+                }
+            )
+    return eligible
+
+
+def submit_night_allowance_request(employee, night_date: date) -> NightAllowanceRequest:
+    with transaction.atomic():
+        User.objects.select_for_update().get(pk=employee.pk)
+        attendance = (
+            Attendance.objects.select_related("shift")
+            .filter(
+                employee=employee,
+                att_date=night_date,
+                shift__shift_code=NIGHT_SHIFT_CODE,
+                status=Attendance.Status.PRESENT,
+            )
+            .first()
+        )
+        if attendance is None:
+            raise ValidationError(
+                {
+                    "night_date": (
+                        "You must mark Present on Night shift (S3) for this date "
+                        "before applying for Night Allowance."
+                    )
+                }
+            )
+        if NightAllowanceRequest.objects.filter(
+            employee=employee, night_date=night_date
+        ).exists():
+            raise ValidationError(
+                {"night_date": "A Night Allowance request already exists for this date."}
+            )
+        req = NightAllowanceRequest(
+            employee=employee,
+            night_date=night_date,
+            night_month=night_date.strftime("%Y-%m"),
+            shift=attendance.shift,
+        )
+        req.full_clean()
+        req.save()
+        return req
+
+
+def submit_all_eligible_night_allowances(employee) -> list[NightAllowanceRequest]:
+    with transaction.atomic():
+        User.objects.select_for_update().get(pk=employee.pk)
+        eligible = get_eligible_night_shifts(employee)
+        created: list[NightAllowanceRequest] = []
+        for item in eligible:
+            req = NightAllowanceRequest(
+                employee=employee,
+                night_date=item["night_date"],
+                night_month=item["night_month"],
+                shift=item["shift"],
+            )
+            req.full_clean()
+            req.save()
+            created.append(req)
+        return created
+
+
+def decide_night_allowance_request(
+    request_id: int,
+    action: str,
+    admin_remark: str = "",
+) -> NightAllowanceRequest:
+    if action not in {"approve", "reject"}:
+        raise ValidationError("Invalid decision action.")
+
+    with transaction.atomic():
+        req = NightAllowanceRequest.objects.select_for_update().get(pk=request_id)
+        if req.status != NightAllowanceRequest.Status.PENDING:
+            raise ValidationError("This Night Allowance request has already been decided.")
+
+        req.status = (
+            NightAllowanceRequest.Status.APPROVED
+            if action == "approve"
+            else NightAllowanceRequest.Status.REJECTED
+        )
+        req.admin_remark = admin_remark.strip()
+        req.decided_at = timezone.now()
+        req.save(update_fields=["status", "admin_remark", "decided_at"])
+        return req
 
 
 def delete_holiday_if_unused(holiday_id: int) -> None:

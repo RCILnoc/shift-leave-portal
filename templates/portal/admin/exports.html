@@ -29,7 +29,7 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>Section 1: Attendance &amp; Shift</h3>
+            <h3>Section 1: Attendance &amp; Shift <span class="badge badge-employee">{{ attendances|length }}</span></h3>
             <p class="card-subtitle">Optional self-marked employee attendance records (read-only)</p>
         </div>
         <div class="btn-group">
@@ -78,7 +78,7 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>Section 2: Compensatory Leave (CR — Requests &amp; Redemptions)</h3>
+            <h3>Section 2: Compensatory Leave (CR &mdash; Requests &amp; Redemptions) <span class="badge badge-employee">{{ cr_requests|length }} / {{ cr_redemptions|length }}</span></h3>
             <p class="card-subtitle">Earned CR credits and comp-off redemptions across employees</p>
         </div>
         <div class="btn-group">
@@ -166,7 +166,7 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <h3>Section 3: Leave Requests</h3>
+            <h3>Section 3: Leave Requests <span class="badge badge-employee">{{ leave_requests|length }}</span></h3>
             <p class="card-subtitle">CL, Paid Leave, and Medical Leave applications across employees</p>
         </div>
         <div class="btn-group">
@@ -208,6 +208,53 @@
             </div>
         {% else %}
             <p class="empty-state">No leave requests found.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Section 4: Night Allowance Requests <span class="badge badge-night">{{ night_allowances|length }}</span></h3>
+            <p class="card-subtitle">S3 Night shift allowance requests and Admin approval status</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'portal:admin_export_download' 'night_allowance' 'pdf' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-pdf btn-sm">Download PDF</a>
+            <a href="{% url 'portal:admin_export_download' 'night_allowance' 'excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-excel btn-sm">Download Excel</a>
+        </div>
+    </div>
+    <div class="card-body no-pad">
+        {% if night_allowances %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Night Date</th>
+                            <th>Month</th>
+                            <th>Shift</th>
+                            <th>Status</th>
+                            <th>Admin Remark</th>
+                            <th>Decision Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for na in night_allowances %}
+                            <tr>
+                                <td><strong>{{ na.employee.username }}</strong></td>
+                                <td class="nowrap">{{ na.night_date|date:"Y-m-d" }}</td>
+                                <td class="nowrap">{{ na.night_month }}</td>
+                                <td class="nowrap"><span class="badge badge-night">{{ na.shift.shift_code }} {{ na.shift.shift_name }}</span></td>
+                                <td><span class="badge badge-{{ na.status|lower }}">{{ na.status }}</span></td>
+                                <td>{{ na.admin_remark|default:"-" }}</td>
+                                <td class="nowrap">{% if na.decided_at %}{{ na.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No Night Allowance requests found.</p>
         {% endif %}
     </div>
 </div>

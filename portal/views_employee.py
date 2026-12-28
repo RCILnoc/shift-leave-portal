@@ -4,15 +4,33 @@ from django.shortcuts import redirect, render
 
 from accounts.decorators import employee_required
 
-from .forms import AttendanceForm, CRRedemptionForm, CRRequestForm, LeaveRequestForm
-from .models import Attendance, CRRedemption, CRRequest, Holiday, LeaveRequest, Shift
+from .forms import (
+    AttendanceForm,
+    CRRedemptionForm,
+    CRRequestForm,
+    LeaveRequestForm,
+    NightAllowanceRequestForm,
+)
+from .models import (
+    Attendance,
+    CRRedemption,
+    CRRequest,
+    Holiday,
+    LeaveRequest,
+    NightAllowanceRequest,
+    Shift,
+)
 from .services import (
+    NIGHT_SHIFT_CODE,
     get_available_credited_crs,
     get_eligible_cr_holidays,
+    get_eligible_night_shifts,
+    submit_all_eligible_night_allowances,
     submit_attendance,
     submit_cr_redemption,
     submit_cr_request,
     submit_leave_request,
+    submit_night_allowance_request,
 )
 
 
@@ -31,8 +49,11 @@ def _add_validation_errors(form, exc: ValidationError) -> None:
 def employee_home(request):
     user = request.user
     eligible_holidays = get_eligible_cr_holidays(user)
+    eligible_night_shifts = get_eligible_night_shifts(user)
     context = {
         "eligible_holidays": eligible_holidays,
+        "eligible_night_shifts": eligible_night_shifts[:5],
+        "eligible_night_count": len(eligible_night_shifts),
         "attendance_count": Attendance.objects.filter(employee=user).count(),
         "pending_cr_count": CRRequest.objects.filter(
             employee=user, status=CRRequest.Status.PENDING
@@ -43,6 +64,12 @@ def employee_home(request):
         ).count(),
         "pending_leave_count": LeaveRequest.objects.filter(
             employee=user, status=LeaveRequest.Status.PENDING
+        ).count(),
+        "pending_night_allowance_count": NightAllowanceRequest.objects.filter(
+            employee=user, status=NightAllowanceRequest.Status.PENDING
+        ).count(),
+        "approved_night_allowance_count": NightAllowanceRequest.objects.filter(
+            employee=user, status=NightAllowanceRequest.Status.APPROVED
         ).count(),
     }
     return render(request, "portal/employee/home.html", context)
@@ -55,7 +82,7 @@ def employee_attendance(request):
         form = AttendanceForm(user, request.POST)
         if form.is_valid():
             try:
-                submit_attendance(
+                attendance = submit_attendance(
                     employee=user,
                     att_date=form.cleaned_data["att_date"],
                     shift=form.cleaned_data["shift"],
@@ -63,7 +90,14 @@ def employee_attendance(request):
             except ValidationError as exc:
                 _add_validation_errors(form, exc)
             else:
-                messages.success(request, "Attendance marked as PRESENT.")
+                if attendance.shift.shift_code == NIGHT_SHIFT_CODE:
+                    messages.success(
+                        request,
+                        "Attendance marked as PRESENT (S3 Night). "
+                        "You are eligible to apply for Night Allowance.",
+                    )
+                else:
+                    messages.success(request, "Attendance marked as PRESENT.")
                 return redirect("portal:employee_attendance")
     else:
         form = AttendanceForm(user)
@@ -78,6 +112,9 @@ def employee_attendance(request):
     existing_cr_dates = set(
         CRRequest.objects.filter(employee=user).values_list("holiday_date", flat=True)
     )
+    night_allowance_map = dict(
+        NightAllowanceRequest.objects.filter(employee=user).values_list("night_date", "status")
+    )
     attendance_rows = [
         {
             "attendance": att,
@@ -85,6 +122,10 @@ def employee_attendance(request):
             "is_cr_eligible": (att.att_date in holiday_map)
             and (att.att_date not in existing_cr_dates),
             "has_cr_request": att.att_date in existing_cr_dates,
+            "is_night_shift": att.shift.shift_code == NIGHT_SHIFT_CODE,
+            "is_night_allowance_eligible": (att.shift.shift_code == NIGHT_SHIFT_CODE)
+            and (att.att_date not in night_allowance_map),
+            "night_allowance_status": night_allowance_map.get(att.att_date),
         }
         for att in attendances
     ]
@@ -199,5 +240,58 @@ def employee_leave(request):
         {
             "form": form,
             "leave_requests": leave_requests,
+        },
+    )
+
+
+@employee_required
+def employee_night_allowance(request):
+    user = request.user
+    if request.method == "POST":
+        if request.POST.get("apply_all") == "1":
+            try:
+                created = submit_all_eligible_night_allowances(user)
+            except ValidationError as exc:
+                messages.error(request, " ".join(exc.messages))
+            else:
+                if created:
+                    messages.success(
+                        request,
+                        f"Submitted {len(created)} Night Allowance request(s) for Admin approval.",
+                    )
+                else:
+                    messages.info(request, "No eligible Night shifts pending application.")
+                return redirect("portal:employee_night_allowance")
+            form = NightAllowanceRequestForm(user)
+        else:
+            form = NightAllowanceRequestForm(user, request.POST)
+            if form.is_valid():
+                try:
+                    submit_night_allowance_request(
+                        employee=user,
+                        night_date=form.cleaned_data["night_date"],
+                    )
+                except ValidationError as exc:
+                    _add_validation_errors(form, exc)
+                else:
+                    messages.success(
+                        request,
+                        "Night Allowance request submitted for Admin approval.",
+                    )
+                    return redirect("portal:employee_night_allowance")
+    else:
+        form = NightAllowanceRequestForm(user)
+
+    eligible_night_shifts = get_eligible_night_shifts(user)
+    night_allowance_requests = NightAllowanceRequest.objects.filter(
+        employee=user
+    ).select_related("shift")
+    return render(
+        request,
+        "portal/employee/night_allowance.html",
+        {
+            "form": form,
+            "eligible_night_shifts": eligible_night_shifts,
+            "night_allowance_requests": night_allowance_requests,
         },
     )

@@ -21,12 +21,13 @@ class UIAndBrandingTests(TestCase):
             "portal/css/app.css",
             "portal/js/login.js",
             "portal/js/app.js",
+            "portal/js/calendar.js",
             "portal/img/railtel-logo.png",
             "portal/img/login-network-bg.jpg",
         ):
             self.assertIsNotNone(finders.find(asset), f"Missing static asset: {asset}")
 
-    def test_login_page_branding_network_canvas_and_controls(self):
+    def test_login_page_branding_static_backdrop_and_controls(self):
         resp = self.client.get(reverse("accounts:login"))
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "MPLS NOC AMS")
@@ -35,7 +36,7 @@ class UIAndBrandingTests(TestCase):
         self.assertContains(resp, "railtel-logo.png")
         self.assertContains(resp, "NOC LIVE")
         self.assertContains(resp, "network-backdrop")
-        self.assertContains(resp, 'id="network-anim"')
+        self.assertNotContains(resp, 'id="network-anim"')
         self.assertContains(resp, "login.js")
         self.assertContains(resp, 'id="toggle-password"')
         self.assertContains(
@@ -49,8 +50,10 @@ class UIAndBrandingTests(TestCase):
             "portal:admin_cr_manage",
             "portal:admin_cr_redemption_manage",
             "portal:admin_leave_manage",
+            "portal:admin_night_allowance_manage",
             "portal:admin_holidays_manage",
             "portal:admin_exports",
+            "portal:calendar_view",
             "portal:holidays_list",
         ):
             resp = self.client.get(reverse(name))
@@ -63,9 +66,11 @@ class UIAndBrandingTests(TestCase):
         for name in (
             "portal:employee_home",
             "portal:employee_attendance",
+            "portal:employee_night_allowance",
             "portal:employee_cr",
             "portal:employee_cr_redeem",
             "portal:employee_leave",
+            "portal:calendar_view",
             "portal:holidays_list",
         ):
             resp = self.client.get(reverse(name))

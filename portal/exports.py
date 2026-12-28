@@ -14,9 +14,9 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from .models import Attendance, CRRedemption, CRRequest, LeaveRequest
+from .models import Attendance, CRRedemption, CRRequest, LeaveRequest, NightAllowanceRequest
 
-VALID_SECTIONS = ("all", "attendance", "cr", "leave")
+VALID_SECTIONS = ("all", "attendance", "cr", "leave", "night_allowance")
 VALID_FORMATS = ("pdf", "excel")
 
 _EXCEL_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
@@ -41,30 +41,37 @@ def get_filtered_export_data(
     leave_requests = LeaveRequest.objects.select_related("employee").order_by(
         "-from_date", "employee__username"
     )
+    night_allowances = NightAllowanceRequest.objects.select_related("employee", "shift").order_by(
+        "-night_date", "employee__username"
+    )
 
     if employee is not None:
         attendances = attendances.filter(employee=employee)
         cr_requests = cr_requests.filter(employee=employee)
         cr_redemptions = cr_redemptions.filter(employee=employee)
         leave_requests = leave_requests.filter(employee=employee)
+        night_allowances = night_allowances.filter(employee=employee)
 
     if from_date is not None:
         attendances = attendances.filter(att_date__gte=from_date)
         cr_requests = cr_requests.filter(holiday_date__gte=from_date)
         cr_redemptions = cr_redemptions.filter(to_date__gte=from_date)
         leave_requests = leave_requests.filter(to_date__gte=from_date)
+        night_allowances = night_allowances.filter(night_date__gte=from_date)
 
     if to_date is not None:
         attendances = attendances.filter(att_date__lte=to_date)
         cr_requests = cr_requests.filter(holiday_date__lte=to_date)
         cr_redemptions = cr_redemptions.filter(from_date__lte=to_date)
         leave_requests = leave_requests.filter(from_date__lte=to_date)
+        night_allowances = night_allowances.filter(night_date__lte=to_date)
 
     return {
         "attendances": attendances,
         "cr_requests": cr_requests,
         "cr_redemptions": cr_redemptions,
         "leave_requests": leave_requests,
+        "night_allowances": night_allowances,
     }
 
 
@@ -209,6 +216,36 @@ def _build_section_tables(section: str, data: dict) -> list[dict]:
                     "Decision Date",
                 ],
                 "rows": leave_rows,
+            }
+        )
+
+    if section in ("all", "night_allowance"):
+        na_rows = [
+            [
+                na.employee.username,
+                na.night_date.strftime("%Y-%m-%d"),
+                na.night_month,
+                f"{na.shift.shift_code} {na.shift.shift_name}",
+                na.status,
+                na.admin_remark or "-",
+                _fmt_dt(na.decided_at),
+            ]
+            for na in data["night_allowances"]
+        ]
+        sections.append(
+            {
+                "sheet_name": "Night_Allowances",
+                "title": "Night Allowance Requests",
+                "headers": [
+                    "Employee",
+                    "Night Date",
+                    "Month",
+                    "Shift",
+                    "Status",
+                    "Admin Remark",
+                    "Decision Date",
+                ],
+                "rows": na_rows,
             }
         )
 

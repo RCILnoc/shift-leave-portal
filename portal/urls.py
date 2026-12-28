@@ -1,11 +1,20 @@
 from django.urls import path
 
-from . import views_admin, views_employee, views_exports, views_holidays, views_users
+from . import (
+    views_admin,
+    views_calendar,
+    views_employee,
+    views_exports,
+    views_holidays,
+    views_users,
+)
 
 app_name = "portal"
 
 urlpatterns = [
-    # Shared holiday calendar (Admin & Employee)
+    # Shared calendar & holiday views (Admin & Employee)
+    path("calendar/", views_calendar.calendar_view, name="calendar_view"),
+    path("calendar/day-details/", views_calendar.calendar_day_details, name="calendar_day_details"),
     path("holidays/", views_holidays.holidays_list, name="holidays_list"),
     path(
         "holidays/files/<int:file_id>/download/",
@@ -18,6 +27,11 @@ urlpatterns = [
     path("employee/cr/", views_employee.employee_cr, name="employee_cr"),
     path("employee/cr/redeem/", views_employee.employee_cr_redeem, name="employee_cr_redeem"),
     path("employee/leave/", views_employee.employee_leave, name="employee_leave"),
+    path(
+        "employee/night-allowance/",
+        views_employee.employee_night_allowance,
+        name="employee_night_allowance",
+    ),
     # Admin portal (no regular attendance approval)
     path("admin-portal/", views_admin.admin_home, name="admin_home"),
     path("admin-portal/cr/", views_admin.admin_cr_manage, name="admin_cr_manage"),
@@ -37,6 +51,16 @@ urlpatterns = [
         "admin-portal/leaves/<int:pk>/decide/",
         views_admin.admin_leave_decide,
         name="admin_leave_decide",
+    ),
+    path(
+        "admin-portal/night-allowance/",
+        views_admin.admin_night_allowance_manage,
+        name="admin_night_allowance_manage",
+    ),
+    path(
+        "admin-portal/night-allowance/<int:pk>/decide/",
+        views_admin.admin_night_allowance_decide,
+        name="admin_night_allowance_decide",
     ),
     path("admin-portal/holidays/", views_admin.admin_holidays_manage, name="admin_holidays_manage"),
     path(

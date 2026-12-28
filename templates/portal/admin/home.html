@@ -20,6 +20,11 @@
         <span class="stat-value">{{ pending_leave_count }}</span>
         <a href="{% url 'portal:admin_leave_manage' %}" class="stat-link">Review Leave Requests &rarr;</a>
     </div>
+    <div class="stat-card accent-indigo">
+        <span class="stat-label">Pending Night Allowances</span>
+        <span class="stat-value">{{ pending_night_allowance_count }}</span>
+        <a href="{% url 'portal:admin_night_allowance_manage' %}" class="stat-link">Review Night Allowances &rarr;</a>
+    </div>
     <div class="stat-card accent-emerald">
         <span class="stat-label">Confirmed Holidays</span>
         <span class="stat-value">{{ holiday_count }}</span>
@@ -39,6 +44,8 @@
             <a href="{% url 'portal:admin_cr_manage' %}" class="btn btn-primary">Review CR Requests</a>
             <a href="{% url 'portal:admin_cr_redemption_manage' %}" class="btn btn-secondary">Review CR Redemptions</a>
             <a href="{% url 'portal:admin_leave_manage' %}" class="btn btn-secondary">Review Leave Requests</a>
+            <a href="{% url 'portal:admin_night_allowance_manage' %}" class="btn btn-secondary">Review Night Allowances</a>
+            <a href="{% url 'portal:calendar_view' %}" class="btn btn-secondary">Team Calendar</a>
             <a href="{% url 'portal:admin_holidays_manage' %}" class="btn btn-secondary">Upload PDF &amp; Holidays</a>
             <a href="{% url 'portal:admin_users_manage' %}" class="btn btn-secondary">Manage Users</a>
             <a href="{% url 'portal:admin_exports' %}" class="btn btn-excel">View &amp; Download Reports (PDF / Excel)</a>

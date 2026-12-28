@@ -15,11 +15,13 @@ from .models import (
     Holiday,
     HolidayFile,
     LeaveRequest,
+    NightAllowanceRequest,
     Shift,
 )
 from .services import (
     get_available_credited_crs,
     get_eligible_cr_holidays,
+    get_eligible_night_shifts,
     get_selectable_attendance_dates,
 )
 
@@ -204,6 +206,65 @@ class LeaveRequestForm(forms.Form):
                 leave_type=leave_type,
                 from_date=from_date,
                 to_date=to_date,
+            )
+            instance.clean()
+        return cleaned
+
+
+class NightAllowanceRequestForm(forms.Form):
+    night_date = forms.TypedChoiceField(
+        label="Night Shift Date (S3)",
+        coerce=date.fromisoformat,
+    )
+
+    def __init__(self, employee, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.employee = employee
+        eligible = get_eligible_night_shifts(employee)
+        self.fields["night_date"].choices = [
+            (
+                item["night_date"].isoformat(),
+                f"{item['night_date']:%Y-%m-%d} ({item['shift'].shift_code} "
+                f"{item['shift'].shift_name} {item['shift'].in_time:%H:%M}-"
+                f"{item['shift'].out_time:%H:%M} — Month: {item['night_month']})",
+            )
+            for item in eligible
+        ]
+
+    def clean(self):
+        cleaned = super().clean()
+        night_date = cleaned.get("night_date")
+        if night_date:
+            if NightAllowanceRequest.objects.filter(
+                employee=self.employee, night_date=night_date
+            ).exists():
+                raise ValidationError(
+                    {"night_date": "A Night Allowance request already exists for this date."}
+                )
+            attendance = (
+                Attendance.objects.select_related("shift")
+                .filter(
+                    employee=self.employee,
+                    att_date=night_date,
+                    shift__shift_code="S3",
+                    status=Attendance.Status.PRESENT,
+                )
+                .first()
+            )
+            if attendance is None:
+                raise ValidationError(
+                    {
+                        "night_date": (
+                            "You must mark Present on Night shift (S3) for this date "
+                            "before applying for Night Allowance."
+                        )
+                    }
+                )
+            instance = NightAllowanceRequest(
+                employee=self.employee,
+                night_date=night_date,
+                night_month=night_date.strftime("%Y-%m"),
+                shift=attendance.shift,
             )
             instance.clean()
         return cleaned

@@ -13,6 +13,7 @@ from portal.models import (
     Holiday,
     HolidayFile,
     LeaveRequest,
+    NightAllowanceRequest,
     Shift,
 )
 
@@ -35,34 +36,41 @@ class AdminWorkflowAndRBACTests(TestCase):
             reverse("portal:admin_cr_manage"),
             reverse("portal:admin_cr_redemption_manage"),
             reverse("portal:admin_leave_manage"),
+            reverse("portal:admin_night_allowance_manage"),
             reverse("portal:admin_holidays_manage"),
         ]
         employee_urls = [
             reverse("portal:employee_home"),
             reverse("portal:employee_attendance"),
+            reverse("portal:employee_night_allowance"),
             reverse("portal:employee_cr"),
             reverse("portal:employee_cr_redeem"),
             reverse("portal:employee_leave"),
         ]
+        shared_urls = [
+            reverse("portal:holidays_list"),
+            reverse("portal:calendar_view"),
+            f"{reverse('portal:calendar_day_details')}?date={timezone.localdate().isoformat()}",
+        ]
 
         # Anonymous redirects to login
-        for url in admin_urls + employee_urls + [reverse("portal:holidays_list")]:
+        for url in admin_urls + employee_urls + shared_urls:
             resp = self.client.get(url)
             self.assertEqual(resp.status_code, 302)
             self.assertIn(reverse("accounts:login"), resp["Location"])
 
-        # Employee blocked from Admin pages (403), allowed Employee & Holidays
+        # Employee blocked from Admin pages (403), allowed Employee & Shared
         self.client.login(username="emp_a", password="Password123!")
         for url in admin_urls:
             self.assertEqual(self.client.get(url).status_code, 403)
-        for url in employee_urls + [reverse("portal:holidays_list")]:
+        for url in employee_urls + shared_urls:
             self.assertEqual(self.client.get(url).status_code, 200)
 
-        # Admin blocked from Employee pages (403), allowed Admin & Holidays
+        # Admin blocked from Employee pages (403), allowed Admin & Shared
         self.client.login(username="admin_a", password="Password123!")
         for url in employee_urls:
             self.assertEqual(self.client.get(url).status_code, 403)
-        for url in admin_urls + [reverse("portal:holidays_list")]:
+        for url in admin_urls + shared_urls:
             self.assertEqual(self.client.get(url).status_code, 200)
 
     @override_settings(MAX_HOLIDAY_PDF_MB=1)
@@ -251,3 +259,51 @@ class AdminWorkflowAndRBACTests(TestCase):
         )
         leave.refresh_from_db()
         self.assertEqual(leave.status, LeaveRequest.Status.APPROVED)
+
+    def test_admin_night_allowance_approval_rejection_and_redecision_blocked(self):
+        today = timezone.localdate()
+        s3 = Shift.objects.get(shift_code="S3")
+        Attendance.objects.create(employee=self.emp, att_date=today, shift=s3)
+        Attendance.objects.create(
+            employee=self.emp, att_date=today - timedelta(days=1), shift=s3
+        )
+        na1 = NightAllowanceRequest.objects.create(
+            employee=self.emp,
+            night_date=today,
+            night_month=today.strftime("%Y-%m"),
+            shift=s3,
+        )
+        na2 = NightAllowanceRequest.objects.create(
+            employee=self.emp,
+            night_date=today - timedelta(days=1),
+            night_month=(today - timedelta(days=1)).strftime("%Y-%m"),
+            shift=s3,
+        )
+
+        self.client.login(username="admin_a", password="Password123!")
+
+        self.client.post(
+            reverse("portal:admin_night_allowance_decide", args=[na1.pk]),
+            {"action": "approve", "admin_remark": "Verified S3 night duty"},
+        )
+        na1.refresh_from_db()
+        self.assertEqual(na1.status, NightAllowanceRequest.Status.APPROVED)
+        self.assertEqual(na1.admin_remark, "Verified S3 night duty")
+        self.assertIsNotNone(na1.decided_at)
+
+        # Re-decision blocked
+        self.client.post(
+            reverse("portal:admin_night_allowance_decide", args=[na1.pk]),
+            {"action": "reject", "admin_remark": "Overwrite attempt"},
+        )
+        na1.refresh_from_db()
+        self.assertEqual(na1.status, NightAllowanceRequest.Status.APPROVED)
+
+        # Reject second request
+        self.client.post(
+            reverse("portal:admin_night_allowance_decide", args=[na2.pk]),
+            {"action": "reject", "admin_remark": "Duplicate claim"},
+        )
+        na2.refresh_from_db()
+        self.assertEqual(na2.status, NightAllowanceRequest.Status.REJECTED)
+        self.assertEqual(na2.admin_remark, "Duplicate claim")

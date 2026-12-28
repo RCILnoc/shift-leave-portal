@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Night Allowance{% endblock %}
+{% block page_title %}Night Shift Allowance Requests{% endblock %}
+
+{% block content %}
+<div class="info-banner">
+    Employees who mark <strong>Present</strong> on <strong>S3 Night (22:00&ndash;06:00)</strong> are eligible to apply for <strong>Night Allowance</strong>. Requests are sent to Admin for approval.
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Apply for Night Allowance</h3>
+            <p class="card-subtitle">Select an eligible S3 Night shift date or submit all eligible night shifts at once</p>
+        </div>
+        {% if eligible_night_shifts|length > 1 %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="apply_all" value="1">
+                <button type="submit" class="btn btn-success btn-sm">Apply All Eligible ({{ eligible_night_shifts|length }})</button>
+            </form>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        {% if eligible_night_shifts %}
+            <form method="post" class="styled-form">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">Apply for Night Allowance</button>
+            </form>
+        {% else %}
+            <p class="empty-state">No eligible S3 Night shift dates available. Mark Present on S3 Night shift first.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>My Night Allowance History</h3>
+            <p class="card-subtitle">All pending, approved, and rejected Night Allowance requests</p>
+        </div>
+        <a href="{% url 'portal:employee_attendance' %}" class="btn btn-secondary btn-sm">Mark Attendance</a>
+    </div>
+    <div class="card-body no-pad">
+        {% if night_allowance_requests %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Night Date</th>
+                            <th>Month</th>
+                            <th>Shift</th>
+                            <th>Status</th>
+                            <th>Admin Remark</th>
+                            <th>Decision Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in night_allowance_requests %}
+                            <tr>
+                                <td class="nowrap"><strong>{{ req.night_date|date:"Y-m-d" }}</strong></td>
+                                <td class="nowrap">{{ req.night_month }}</td>
+                                <td class="nowrap"><span class="badge badge-night">{{ req.shift.shift_code }} {{ req.shift.shift_name }}</span></td>
+                                <td><span class="badge badge-{{ req.status|lower }}">{{ req.status }}</span></td>
+                                <td>{{ req.admin_remark|default:"-" }}</td>
+                                <td class="nowrap">{% if req.decided_at %}{{ req.decided_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No Night Allowance requests yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
