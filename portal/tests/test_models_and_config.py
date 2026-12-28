@@ -1,6 +1,6 @@
 from datetime import date, time, timedelta
+from pathlib import Path
 
-import oracledb
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
@@ -8,7 +8,7 @@ from django.db.models import ProtectedError
 from django.test import TestCase
 from django.utils import timezone
 
-from config.settings import build_oracle_database_config
+from config.settings import build_database_config
 from portal.models import (
     Attendance,
     CRRedemption,
@@ -23,50 +23,20 @@ from portal.services import decide_cr_request, sanitize_download_filename
 User = get_user_model()
 
 
-class OracleConfigAndDriverTests(TestCase):
-    def test_oracledb_driver_importable(self):
-        self.assertTrue(hasattr(oracledb, "connect"))
-        self.assertTrue(bool(oracledb.__version__))
+class DatabaseConfigTests(TestCase):
+    def test_build_database_config_default_sqlite_path(self):
+        base = Path("C:/portal")
+        cfg = build_database_config({}, base)
+        self.assertEqual(cfg["ENGINE"], "django.db.backends.sqlite3")
+        self.assertEqual(cfg["NAME"], base / "db.sqlite3")
+        self.assertEqual(cfg["OPTIONS"], {"timeout": 20})
 
-    def test_build_oracle_config_mtls_wallet_mode(self):
-        cfg = build_oracle_database_config(
-            {
-                "ORACLE_USER": "ADMIN",
-                "ORACLE_PASSWORD": "secret",
-                "ORACLE_DSN": "mydb_tp",
-                "ORACLE_CONFIG_DIR": "C:/wallet",
-                "ORACLE_WALLET_LOCATION": "C:/wallet",
-                "ORACLE_WALLET_PASSWORD": "walletpass",
-            }
-        )
-        self.assertEqual(cfg["ENGINE"], "django.db.backends.oracle")
-        self.assertEqual(cfg["NAME"], "mydb_tp")
-        self.assertEqual(cfg["USER"], "ADMIN")
-        self.assertEqual(cfg["PASSWORD"], "secret")
-        self.assertEqual(
-            cfg["OPTIONS"],
-            {
-                "config_dir": "C:/wallet",
-                "wallet_location": "C:/wallet",
-                "wallet_password": "walletpass",
-            },
-        )
-
-    def test_build_oracle_config_tls_walletless_mode(self):
-        dsn = "(description=(address=(protocol=tcps)(port=1522)(host=adb.example.oraclecloud.com)))"
-        cfg = build_oracle_database_config(
-            {
-                "ORACLE_USER": "PORTAL_APP",
-                "ORACLE_PASSWORD": "pw",
-                "ORACLE_DSN": dsn,
-                "ORACLE_CONFIG_DIR": "   ",
-                "ORACLE_WALLET_LOCATION": "",
-                "ORACLE_WALLET_PASSWORD": "",
-            }
-        )
-        self.assertEqual(cfg["ENGINE"], "django.db.backends.oracle")
-        self.assertEqual(cfg["NAME"], dsn)
-        self.assertEqual(cfg["OPTIONS"], {})
+    def test_build_database_config_custom_sqlite_path(self):
+        base = Path("C:/portal")
+        cfg = build_database_config({"SQLITE_DB_PATH": "D:/data/company_portal.sqlite3"}, base)
+        self.assertEqual(cfg["ENGINE"], "django.db.backends.sqlite3")
+        self.assertEqual(cfg["NAME"], Path("D:/data/company_portal.sqlite3"))
+        self.assertEqual(cfg["OPTIONS"], {"timeout": 20})
 
 
 class SeededShiftsAndModelConstraintTests(TestCase):

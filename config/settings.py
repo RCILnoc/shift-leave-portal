@@ -11,34 +11,22 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 
-def build_oracle_database_config(env: Mapping[str, str]) -> dict:
-    """Build Django Oracle backend config for Oracle Autonomous DB (oracledb thin mode)."""
-    options: dict[str, str] = {}
-    config_dir = env.get("ORACLE_CONFIG_DIR", "").strip()
-    wallet_location = env.get("ORACLE_WALLET_LOCATION", "").strip()
-    wallet_password = env.get("ORACLE_WALLET_PASSWORD", "").strip()
-
-    if config_dir:
-        options["config_dir"] = config_dir
-    if wallet_location:
-        options["wallet_location"] = wallet_location
-    if wallet_password:
-        options["wallet_password"] = wallet_password
-
+def build_database_config(env: Mapping[str, str], base_dir: Path) -> dict:
+    """Build local SQLite database configuration with optional SQLITE_DB_PATH override."""
+    custom_path = env.get("SQLITE_DB_PATH", "").strip()
+    db_path = Path(custom_path) if custom_path else base_dir / "db.sqlite3"
     return {
-        "ENGINE": "django.db.backends.oracle",
-        "NAME": env.get("ORACLE_DSN", "").strip(),
-        "USER": env.get("ORACLE_USER", "").strip(),
-        "PASSWORD": env.get("ORACLE_PASSWORD", ""),
-        "HOST": "",
-        "PORT": "",
-        "OPTIONS": options,
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": db_path,
+        "OPTIONS": {
+            "timeout": 20,
+        },
     }
 
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-change-me-in-env")
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "False").strip().lower() in {"1", "true", "yes"}
+DEBUG = os.environ.get("DJANGO_DEBUG", "True").strip().lower() in {"1", "true", "yes"}
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -88,7 +76,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
 DATABASES = {
-    "default": build_oracle_database_config(os.environ),
+    "default": build_database_config(os.environ, BASE_DIR),
 }
 
 AUTH_USER_MODEL = "accounts.User"
