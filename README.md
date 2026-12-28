@@ -13,6 +13,7 @@ Bare-minimum functional Django 5.x + local SQLite (`db.sqlite3`) foundation for 
 - **Holiday calendar**: Admin uploads the 1-year company holiday PDF (stored in SQLite `BLOB` `HolidayFile.file_data`) and adds/confirms holiday dates; Employees and Admins can view holidays and download the PDF.
 - **Compensatory Leave (CR)**: Marking `PRESENT` on a declared holiday makes an employee eligible to apply for CR. Admin approves (`CREDITED` against the holiday's month) or rejects (`REJECTED`). Employees redeem a credited CR by selecting which credited month is used; Admin approves (transitioning both `CRRedemption` and `CRRequest` to `REDEEMED`) or rejects (`REJECTED`, leaving the CR `CREDITED`).
 - **Leave requests**: Single-day or multi-day `CL`, `Paid Leave`, or `Medical Leave` with Admin approval/rejection and remarks.
+- **Admin reports & exports**: Admin can view all employees' Attendance & Shift, CR (Requests & Redemptions), and Leave Requests in separate sections (with optional Employee and Date Range filters) and download combined or per-section reports in **PDF** and **Excel (`.xlsx`)**.
 - **Minimal unstyled HTML5 templates** ready for styling in the next step. No sample user data, no DRF, no JS frameworks.
 
 ---

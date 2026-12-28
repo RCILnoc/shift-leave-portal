@@ -9,5 +9,6 @@
     <li>Pending CR redemption requests: {{ pending_redemption_count }} (<a href="{% url 'portal:admin_cr_redemption_manage' %}">Review CR Redemptions</a>)</li>
     <li>Pending leave requests: {{ pending_leave_count }} (<a href="{% url 'portal:admin_leave_manage' %}">Review Leave Requests</a>)</li>
     <li>Confirmed holidays: {{ holiday_count }} (<a href="{% url 'portal:admin_holidays_manage' %}">Upload PDF &amp; Manage Holidays</a>)</li>
+    <li><a href="{% url 'portal:admin_exports' %}">View &amp; Download Reports (PDF / Excel)</a></li>
 </ul>
 {% endblock %}

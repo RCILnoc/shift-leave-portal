@@ -4,6 +4,7 @@ from datetime import date
 
 from django import forms
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 
 from .models import (
@@ -20,6 +21,8 @@ from .services import (
     get_eligible_cr_holidays,
     get_selectable_attendance_dates,
 )
+
+User = get_user_model()
 
 
 class AttendanceForm(forms.Form):
@@ -251,3 +254,36 @@ class AdminDecisionForm(forms.Form):
         required=False,
         widget=forms.TextInput(),
     )
+
+
+class ExportFilterForm(forms.Form):
+    employee = forms.ModelChoiceField(
+        label="Employee",
+        queryset=User.objects.none(),
+        required=False,
+        empty_label="All Employees",
+    )
+    from_date = forms.DateField(
+        label="From Date",
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
+    to_date = forms.DateField(
+        label="To Date",
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["employee"].queryset = User.objects.filter(
+            role=User.Role.EMPLOYEE
+        ).order_by("username")
+
+    def clean(self):
+        cleaned = super().clean()
+        from_date = cleaned.get("from_date")
+        to_date = cleaned.get("to_date")
+        if from_date and to_date and to_date < from_date:
+            self.add_error("to_date", "To Date cannot be earlier than From Date.")
+        return cleaned
