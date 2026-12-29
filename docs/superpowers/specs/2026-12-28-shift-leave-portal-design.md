@@ -5,7 +5,7 @@
 **Status:** Approved
 
 ## 1. Intent & Scope
-Build the bare-minimum **Django 5.2 (LTS) + Oracle Autonomous Database Free Tier (`oracledb`)** foundation for a company Shift, Leave, and Optional Attendance Portal. Only the listed models, role-based access controls, forms, business rules, Oracle `.env` setup, and minimal unstyled functional templates are included in this step. Styling, themes, dashboards, sample employee data, DRF, JS frameworks, payroll, quotas, notifications, and strict attendance tracking are excluded.
+Build the bare-minimum **Django 5.2 (LTS) + local SQLite (`db.sqlite3`)** foundation for a company Shift, Leave, and Optional Attendance Portal. Only the listed models, role-based access controls, forms, business rules, local SQLite `.env` setup, and minimal unstyled functional templates are included in this step. Styling, themes, dashboards, sample employee data, DRF, JS frameworks, payroll, quotas, notifications, and strict attendance tracking are excluded.
 
 ## 2. Approach Chosen
 - **Chosen — Approach 1 (2-app split: `accounts` + `portal`):**
@@ -13,14 +13,13 @@ Build the bare-minimum **Django 5.2 (LTS) + Oracle Autonomous Database Free Tier
   - `portal`: All domain models (`Shift`, `HolidayFile`, `Holiday`, `Attendance`, `CRRequest`, `CRRedemption`, `LeaveRequest`), Django forms, role-separated views (`views_employee.py`, `views_admin.py`, `views_holidays.py`), bare-minimum unstyled templates, and automatic shift-seeding data migration.
 - **Rejected — Approach 2 (4-app split):** Unnecessary cross-app foreign keys and migration ordering friction given the tight coupling between Attendance, Holiday, CRRequest, and CRRedemption.
 
-## 3. Tech Stack & Oracle Autonomous DB Constraints
-- **Runtime:** Python 3.14.10, `Django>=5.2,<6.0`, `oracledb` (thin mode — no Instant Client required), `python-dotenv`, `tzdata`.
-- **Database (`config/settings.py`):** Strictly `django.db.backends.oracle` configured via environment variables / `.env` (never hardcoded), supporting both **mTLS wallet** (`ORACLE_CONFIG_DIR`, `ORACLE_WALLET_LOCATION`, `ORACLE_WALLET_PASSWORD`) and **TLS walletless** (`ORACLE_DSN` Easy Connect string) modes.
-- **Local Test Settings (`config/settings_test.py`):** In-memory SQLite used *only* when running `python manage.py test --settings=config.settings_test`.
-- **Oracle-specific safeguards:**
-  - `HolidayFile.file_data` uses `BinaryField` (Oracle `BLOB`); list queries always `.defer("file_data")`.
-  - Optional string fields (`admin_remark`, `credited_month`) use `blank=True, default=""` for Oracle empty-string/`NULL` compatibility.
-  - Active-redemption and date-overlap exclusivity are enforced via `transaction.atomic()` + `select_for_update()` (no partial unique indexes).
+## 3. Tech Stack & Local Database Constraints
+- **Runtime:** Python 3.14.10, `Django>=5.2,<6.0`, `python-dotenv`, `tzdata`.
+- **Database (`config/settings.py`):** Local SQLite (`django.db.backends.sqlite3`, defaulting to `BASE_DIR / "db.sqlite3"` with optional `SQLITE_DB_PATH` override via `.env` and `timeout: 20`). File-backed connections automatically enable `PRAGMA journal_mode=WAL;`, `PRAGMA synchronous=NORMAL;`, and `PRAGMA foreign_keys=ON;` via `portal/apps.py`.
+- **Database safeguards:**
+  - `HolidayFile.file_data` uses `BinaryField` (`BLOB`); list queries always `.defer("file_data")`.
+  - Optional string fields (`admin_remark`, `credited_month`) use `blank=True, default=""`.
+  - Active-redemption and date-overlap exclusivity are enforced via `transaction.atomic()` + `select_for_update()`.
   - All `employee` FKs and `CRRedemption.cr_request` / `HolidayFile.uploaded_by` / `Holiday.source_file` / `shift` FKs use `on_delete=models.PROTECT`.
 
 ## 4. Data Models & Business Rules

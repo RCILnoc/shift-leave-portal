@@ -24,6 +24,9 @@ class HolidayFileAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request).defer("file_data")
 
+    def has_add_permission(self, request):
+        return False
+
 
 @admin.register(Holiday)
 class HolidayAdmin(admin.ModelAdmin):

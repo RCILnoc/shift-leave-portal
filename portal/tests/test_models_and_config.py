@@ -1,14 +1,19 @@
 from datetime import date, time, timedelta
+from pathlib import Path
+import sqlite3
+import tempfile
 
-import oracledb
+from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.db.models import ProtectedError
-from django.test import TestCase
+from django.test import RequestFactory, TestCase
 from django.utils import timezone
 
-from config.settings import build_oracle_database_config
+from config.settings import build_database_config
+from portal.admin import HolidayFileAdmin
+from portal.apps import _enable_sqlite_pragmas
 from portal.models import (
     Attendance,
     CRRedemption,
@@ -23,50 +28,67 @@ from portal.services import decide_cr_request, sanitize_download_filename
 User = get_user_model()
 
 
-class OracleConfigAndDriverTests(TestCase):
-    def test_oracledb_driver_importable(self):
-        self.assertTrue(hasattr(oracledb, "connect"))
-        self.assertTrue(bool(oracledb.__version__))
+class DatabaseConfigTests(TestCase):
+    def test_build_database_config_default_sqlite_path(self):
+        base = Path("C:/portal")
+        cfg = build_database_config({}, base)
+        self.assertEqual(cfg["ENGINE"], "django.db.backends.sqlite3")
+        self.assertEqual(cfg["NAME"], base / "db.sqlite3")
+        self.assertEqual(cfg["OPTIONS"], {"timeout": 20})
 
-    def test_build_oracle_config_mtls_wallet_mode(self):
-        cfg = build_oracle_database_config(
-            {
-                "ORACLE_USER": "ADMIN",
-                "ORACLE_PASSWORD": "secret",
-                "ORACLE_DSN": "mydb_tp",
-                "ORACLE_CONFIG_DIR": "C:/wallet",
-                "ORACLE_WALLET_LOCATION": "C:/wallet",
-                "ORACLE_WALLET_PASSWORD": "walletpass",
-            }
-        )
-        self.assertEqual(cfg["ENGINE"], "django.db.backends.oracle")
-        self.assertEqual(cfg["NAME"], "mydb_tp")
-        self.assertEqual(cfg["USER"], "ADMIN")
-        self.assertEqual(cfg["PASSWORD"], "secret")
-        self.assertEqual(
-            cfg["OPTIONS"],
-            {
-                "config_dir": "C:/wallet",
-                "wallet_location": "C:/wallet",
-                "wallet_password": "walletpass",
-            },
-        )
+    def test_build_database_config_custom_sqlite_path(self):
+        base = Path("C:/portal")
+        cfg = build_database_config({"SQLITE_DB_PATH": "D:/data/company_portal.sqlite3"}, base)
+        self.assertEqual(cfg["ENGINE"], "django.db.backends.sqlite3")
+        self.assertEqual(cfg["NAME"], Path("D:/data/company_portal.sqlite3"))
+        self.assertEqual(cfg["OPTIONS"], {"timeout": 20})
 
-    def test_build_oracle_config_tls_walletless_mode(self):
-        dsn = "(description=(address=(protocol=tcps)(port=1522)(host=adb.example.oraclecloud.com)))"
-        cfg = build_oracle_database_config(
-            {
-                "ORACLE_USER": "PORTAL_APP",
-                "ORACLE_PASSWORD": "pw",
-                "ORACLE_DSN": dsn,
-                "ORACLE_CONFIG_DIR": "   ",
-                "ORACLE_WALLET_LOCATION": "",
-                "ORACLE_WALLET_PASSWORD": "",
-            }
+    def test_sqlite_pragmas_enabled_on_file_db(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db_file = Path(tmpdir) / "test_wal.sqlite3"
+            conn = sqlite3.connect(db_file)
+            try:
+                class DummyCursor:
+                    def __init__(self, inner):
+                        self._inner = inner
+
+                    def __enter__(self):
+                        return self._inner
+
+                    def __exit__(self, exc_type, exc, tb):
+                        self._inner.close()
+
+                class DummyConnection:
+                    vendor = "sqlite"
+                    settings_dict = {"NAME": db_file}
+
+                    def cursor(self):
+                        return DummyCursor(conn.cursor())
+
+                _enable_sqlite_pragmas(None, DummyConnection())
+                cur = conn.cursor()
+                try:
+                    cur.execute("PRAGMA journal_mode;")
+                    journal_mode = cur.fetchone()[0]
+                    cur.execute("PRAGMA foreign_keys;")
+                    foreign_keys = cur.fetchone()[0]
+                finally:
+                    cur.close()
+                self.assertEqual(str(journal_mode).lower(), "wal")
+                self.assertEqual(foreign_keys, 1)
+            finally:
+                conn.close()
+
+    def test_holiday_file_admin_disallows_empty_blob_add(self):
+        superuser = User.objects.create_superuser(
+            username="super_admin_test",
+            email="super@example.com",
+            password="Password123!",
         )
-        self.assertEqual(cfg["ENGINE"], "django.db.backends.oracle")
-        self.assertEqual(cfg["NAME"], dsn)
-        self.assertEqual(cfg["OPTIONS"], {})
+        req = RequestFactory().get("/django-admin/portal/holidayfile/add/")
+        req.user = superuser
+        model_admin = HolidayFileAdmin(HolidayFile, admin.site)
+        self.assertFalse(model_admin.has_add_permission(req))
 
 
 class SeededShiftsAndModelConstraintTests(TestCase):

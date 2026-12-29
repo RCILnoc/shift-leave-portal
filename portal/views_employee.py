@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError
 from django.shortcuts import redirect, render
 
 from accounts.decorators import employee_required
@@ -62,6 +63,8 @@ def employee_attendance(request):
                 )
             except ValidationError as exc:
                 _add_validation_errors(form, exc)
+            except IntegrityError:
+                form.add_error(None, "Attendance is already marked for this date.")
             else:
                 messages.success(request, "Attendance marked as PRESENT.")
                 return redirect("portal:employee_attendance")
@@ -114,6 +117,8 @@ def employee_cr(request):
                 )
             except ValidationError as exc:
                 _add_validation_errors(form, exc)
+            except IntegrityError:
+                form.add_error(None, "A CR request for this holiday date already exists.")
             else:
                 messages.success(request, "CR request submitted for Admin approval.")
                 return redirect("portal:employee_cr")

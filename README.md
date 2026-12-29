@@ -1,6 +1,6 @@
 # Shift, Leave, and Optional Attendance Portal (Foundation)
 
-Bare-minimum functional Django 5.x + Oracle Autonomous Database Free Tier (`oracledb`) foundation for a company Shift, Leave, and Optional Attendance Portal.
+Bare-minimum functional Django 5.x + local SQLite (`db.sqlite3`) foundation for a company Shift, Leave, and Optional Attendance Portal running on a local server.
 
 ## Included Scope
 - **Custom `User` model** (`accounts.User`) with `ADMIN` and `EMPLOYEE` roles, PBKDF2 password hashing, Django built-in login/logout, and strict role-based access control.
@@ -10,7 +10,7 @@ Bare-minimum functional Django 5.x + Oracle Autonomous Database Free Tier (`orac
   - `S3` Night (`22:00–06:00`, crosses midnight)
   - `S4` General (`09:00–17:00`)
 - **Optional self-marked attendance** (today + last 4 days = 5 calendar dates; no future dates; auto-copied shift in/out times; no admin approval, no late/absent penalties, never blocked by leaves).
-- **Holiday calendar**: Admin uploads the 1-year company holiday PDF (stored in Oracle `BLOB` `HolidayFile.file_data`) and adds/confirms holiday dates; Employees and Admins can view holidays and download the PDF.
+- **Holiday calendar**: Admin uploads the 1-year company holiday PDF (stored in SQLite `BLOB` `HolidayFile.file_data`) and adds/confirms holiday dates; Employees and Admins can view holidays and download the PDF.
 - **Compensatory Leave (CR)**: Marking `PRESENT` on a declared holiday makes an employee eligible to apply for CR. Admin approves (`CREDITED` against the holiday's month) or rejects (`REJECTED`). Employees redeem a credited CR by selecting which credited month is used; Admin approves (transitioning both `CRRedemption` and `CRRequest` to `REDEEMED`) or rejects (`REJECTED`, leaving the CR `CREDITED`).
 - **Leave requests**: Single-day or multi-day `CL`, `Paid Leave`, or `Medical Leave` with Admin approval/rejection and remarks.
 - **Minimal unstyled HTML5 templates** ready for styling in the next step. No sample user data, no DRF, no JS frameworks.
@@ -19,11 +19,11 @@ Bare-minimum functional Django 5.x + Oracle Autonomous Database Free Tier (`orac
 
 ## Prerequisites
 - Python 3.10+ (verified on Python 3.14.10)
-- Oracle Autonomous Database Free Tier instance (19c / 23ai) — `oracledb` thin mode requires **no Oracle Instant Client** installation.
+- No external or online database server required — uses local SQLite (`db.sqlite3`) with `WAL` journal mode, `synchronous=NORMAL`, `PRAGMA foreign_keys=ON`, and `timeout=20`.
 
 ---
 
-## Setup Instructions
+## Local Server Setup
 
 ### 1. Create Virtual Environment & Install Dependencies
 ```powershell
@@ -32,72 +32,50 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 2. Configure Oracle Autonomous Database Free Tier (`.env`)
-Copy `.env.example` to `.env` and fill in your credentials (never commit `.env` or wallet files):
-
+### 2. Optional Environment Configuration (`.env`)
+Defaults work out of the box for local development. To customize secret key, allowed hosts (for LAN access), timezone, or SQLite file path, copy `.env.example` to `.env`:
 ```powershell
 Copy-Item .env.example .env
 ```
-
-`config/settings.py` configures `django.db.backends.oracle` via `oracledb` thin mode and supports **both** Oracle Autonomous DB connection modes:
-
-#### Option A: mTLS Wallet Mode (Default on Oracle Autonomous DB)
-1. Download the Instance Wallet `.zip` from Oracle Cloud Console (**Autonomous Database → Database Connection → Download Wallet**) and extract it to a secure folder outside version control (e.g., `C:\oracle\wallet\mydb`).
-2. Inspect `tnsnames.ora` inside the extracted folder and pick a TNS alias (e.g., `mydb_tp` or `mydb_high`).
-3. Set in `.env`:
-   ```env
-   DJANGO_SECRET_KEY=<long-random-secret>
-   DJANGO_DEBUG=False
-   DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
-   DJANGO_TIME_ZONE=Asia/Kolkata
-
-   ORACLE_USER=ADMIN
-   ORACLE_PASSWORD=<your-db-password>
-   ORACLE_DSN=mydb_tp
-   ORACLE_CONFIG_DIR=C:/oracle/wallet/mydb
-   ORACLE_WALLET_LOCATION=C:/oracle/wallet/mydb
-   ORACLE_WALLET_PASSWORD=<wallet-download-password>
-
-   MAX_HOLIDAY_PDF_MB=10
-   ```
-
-#### Option B: TLS Walletless Mode (One-way TLS)
-1. Enable TLS (no wallet required) in Oracle Cloud Console and add your client IP to the database Access Control List (ACL).
-2. Copy a TLS connection string from **Database Connection → Connection Strings** (e.g., the `tcps` descriptor for `tp` or `high`).
-3. Set `ORACLE_DSN` to that connection string and leave the three wallet variables blank in `.env`:
-   ```env
-   ORACLE_USER=ADMIN
-   ORACLE_PASSWORD=<your-db-password>
-   ORACLE_DSN=(description=(retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=<your-host>.adb.<region>.oraclecloudapps.com))(connect_data=(service_name=<your-service>_tp.adb.oraclecloud.com))(security=(ssl_server_dn_match=yes)))
-   ORACLE_CONFIG_DIR=
-   ORACLE_WALLET_LOCATION=
-   ORACLE_WALLET_PASSWORD=
-   ```
+Key variables:
+- `DJANGO_SECRET_KEY`: set a long random secret on your local server.
+- `DJANGO_DEBUG`: `True` for local dev (`False` when serving behind a production WSGI server).
+- `DJANGO_ALLOWED_HOSTS`: comma-separated hostnames/IPs (e.g., `localhost,127.0.0.1,192.168.1.50`).
+- `DJANGO_TIME_ZONE`: defaults to `Asia/Kolkata`.
+- `SQLITE_DB_PATH`: optional custom path for the SQLite file (defaults to `db.sqlite3` in the project root).
+- `MAX_HOLIDAY_PDF_MB`: max upload size for holiday PDFs (default `10`).
 
 ### 3. Run Migrations (Seeds S1–S4 Shifts Automatically)
 ```powershell
 python manage.py migrate
 ```
-Running `migrate` creates all tables/constraints and automatically runs `portal/migrations/0002_seed_shifts.py` to seed the 4 predefined shifts (`S1`–`S4`). No sample employee accounts are created.
+Running `migrate` creates `db.sqlite3`, applies all tables/constraints, and automatically runs `portal/migrations/0002_seed_shifts.py` to seed the 4 predefined shifts (`S1`–`S4`). No sample employee accounts are created.
 
-### 4. Provision Initial Admin & Employee Accounts
-Create the first Admin user (`createsuperuser` automatically sets `role = ADMIN`):
+### 4. Create Initial Admin & Start the Local Server
+Create your initial Admin account (`createsuperuser` automatically sets `role = ADMIN`):
 ```powershell
 python manage.py createsuperuser
 ```
-Start the server:
+Start on localhost only:
 ```powershell
-python manage.py runserver
+python manage.py runserver 127.0.0.1:8000
+```
+Or bind to your local network (after adding your server's LAN IP to `DJANGO_ALLOWED_HOSTS` in `.env`):
+```powershell
+python manage.py runserver 0.0.0.0:8000
 ```
 - Portal login: `http://127.0.0.1:8000/login/`
 - Django Admin (create additional `ADMIN` or `EMPLOYEE` users, deactivate departed users via `is_active = False`): `http://127.0.0.1:8000/django-admin/`
 
+### Backups
+Back up `db.sqlite3` (or your configured `SQLITE_DB_PATH`) periodically on your local server. Because SQLite runs in `WAL` mode, stop the server first or use SQLite's online backup API (or include `-wal`/`-shm` sidecars after a checkpoint) so backups are consistent. `db.sqlite3` and its WAL sidecars are excluded from git via `.gitignore`.
+
 ---
 
-## Running Automated Tests Locally (No Live Oracle Credentials Required)
-A dedicated `config/settings_test.py` (in-memory SQLite) is provided strictly for running the automated test suite locally:
+## Running Automated Tests
+Django automatically runs tests against an isolated in-memory SQLite database without touching `db.sqlite3`:
 ```powershell
-python manage.py check --settings=config.settings_test
-python manage.py makemigrations --check --dry-run --settings=config.settings_test
-python manage.py test --settings=config.settings_test -v 2
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test -v 2
 ```
